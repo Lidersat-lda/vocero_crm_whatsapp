@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 
 /**
@@ -19,6 +20,8 @@ export function DeleteConversationDialog({
   /** Devuelve el mensaje de error, o null si se eliminó. */
   onConfirm: (alsoContact: boolean) => Promise<string | null>;
 }) {
+  const t = useTranslations("inbox.delete");
+  const tc = useTranslations("common");
   const [alsoContact, setAlsoContact] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -52,15 +55,13 @@ export function DeleteConversationDialog({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Eliminar conversación"
+        aria-label={t("dialogLabel")}
         className="w-full max-w-md rounded-lg border bg-card p-5 shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <h3 className="mb-1 font-semibold">¿Eliminar esta conversación?</h3>
+        <h3 className="mb-1 font-semibold">{t("title")}</h3>
         <p className="mb-3 text-[13px] leading-relaxed text-text-2">
-          Se borran los mensajes con {contactName}, sus adjuntos, la ficha y lo
-          que el agente recuerda de esta conversación. Si vuelve a escribir, el
-          agente empieza de cero.
+          {t("body", { contacto: contactName })}
         </p>
 
         <label className="flex cursor-pointer items-start gap-2.5 rounded-md border bg-subtle p-3">
@@ -72,16 +73,14 @@ export function DeleteConversationDialog({
             onChange={(e) => setAlsoContact(e.target.checked)}
           />
           <span className="text-[13px] leading-snug">
-            <span className="font-medium">Borrar también el contacto y su lead</span>
+            <span className="font-medium">{t("alsoContact")}</span>
             <span className="mt-0.5 block text-xs text-text-3">
-              {alsoContact
-                ? "Se van además sus notas, su etapa en el pipeline y sus citas pasadas. Deja de contar en Resultados."
-                : "Sin marcar, el contacto conserva sus notas, su etapa y sus citas."}
+              {alsoContact ? t("alsoContactOn") : t("alsoContactOff")}
             </span>
           </span>
         </label>
 
-        <p className="mt-3 text-xs font-medium text-danger-text">No se puede deshacer.</p>
+        <p className="mt-3 text-xs font-medium text-danger-text">{t("irreversible")}</p>
 
         {error && (
           <p
@@ -94,14 +93,14 @@ export function DeleteConversationDialog({
 
         <div className="mt-4 flex justify-end gap-2">
           <Button variant="ghost" disabled={busy} onClick={onCancel}>
-            Cancelar
+            {tc("cancel")}
           </Button>
           <Button variant="destructive" disabled={busy} onClick={() => void confirm()}>
             {busy
-              ? "Eliminando…"
+              ? t("deleting")
               : alsoContact
-                ? "Eliminar conversación y contacto"
-                : "Eliminar conversación"}
+                ? t("confirmBoth")
+                : t("confirm")}
           </Button>
         </div>
       </div>

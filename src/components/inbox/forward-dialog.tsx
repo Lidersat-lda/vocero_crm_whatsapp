@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Paperclip } from "lucide-react";
 import type { ConversationDto, MessageDto } from "@/lib/types";
 import { CHANNEL_LABEL } from "@/lib/channels";
@@ -27,6 +28,8 @@ export function ForwardDialog({
   onClose: () => void;
   onSent: (name: string) => void;
 }) {
+  const t = useTranslations("inbox.forward");
+  const tc = useTranslations("common");
   const [query, setQuery] = useState("");
   const [targetId, setTargetId] = useState("");
   const [caption, setCaption] = useState(message.media?.caption ?? "");
@@ -78,12 +81,12 @@ export function ForwardDialog({
         const data = (await res.json().catch(() => null)) as {
           error?: { message?: string };
         } | null;
-        setError(data?.error?.message ?? "No se pudo reenviar. Intenta de nuevo.");
+        setError(data?.error?.message ?? t("sendError"));
         return;
       }
       onSent(selected.contact.name);
     } catch {
-      setError("No se pudo conectar con el servidor. Intenta reenviar de nuevo.");
+      setError(t("connectError"));
     } finally {
       busy.current = false;
       setSending(false);
@@ -106,12 +109,12 @@ export function ForwardDialog({
       >
         <h3 className="mb-1 font-semibold">{titulo}</h3>
         {/* D4 — La Cloud API no deja marcarlo como reenviado. */}
-        <p className="mb-3 text-xs text-text-3">Le llega como un mensaje nuevo, sin la marca «Reenviado».</p>
+        <p className="mb-3 text-xs text-text-3">{t("noForwardMark")}</p>
         {message.media?.kind === "image" || message.media?.kind === "sticker" ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={`/api/media/${message.media.assetId}`}
-            alt="Imagen para reenviar"
+            alt={t("imageAlt")}
             className="mx-auto mb-3 max-h-40 max-w-full rounded-md object-contain"
           />
         ) : message.media ? (
@@ -129,7 +132,7 @@ export function ForwardDialog({
         )}
         {conPie && (
           <label className="mb-3 block text-xs text-text-2">
-            Pie (opcional)
+            {t("captionLabel")}
             <textarea
               value={caption}
               onChange={(e) => setCaption(e.target.value)}
@@ -141,17 +144,17 @@ export function ForwardDialog({
           </label>
         )}
         <label className="mb-2 block text-xs text-text-2">
-          Buscar destinatario
+          {t("searchLabel")}
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             disabled={sending}
-            placeholder="Nombre o teléfono"
+            placeholder={t("searchPlaceholder")}
             className="mt-1"
           />
         </label>
         <fieldset disabled={sending} className="mb-3 max-h-56 min-h-0 space-y-1 overflow-y-auto">
-          <legend className="sr-only">Conversación de destino</legend>
+          <legend className="sr-only">{t("destinationLegend")}</legend>
           {targets.map((c) => (
             <label
               key={c.id}
@@ -177,13 +180,13 @@ export function ForwardDialog({
                 <span className="block text-xs text-text-3">
                   {c.windowOpen
                     ? c.contact.phone ?? CHANNEL_LABEL[c.channel]
-                    : "Ventana de 24 horas cerrada"}
+                    : t("windowClosed")}
                 </span>
               </span>
             </label>
           ))}
           {targets.length === 0 && (
-            <p className="p-2.5 text-sm text-text-3">No hay conversaciones que coincidan.</p>
+            <p className="p-2.5 text-sm text-text-3">{t("noMatch")}</p>
           )}
         </fieldset>
         {error && (
@@ -196,7 +199,7 @@ export function ForwardDialog({
         )}
         <div className="flex flex-wrap justify-end gap-2">
           <Button variant="ghost" disabled={sending} onClick={onClose}>
-            Cancelar
+            {tc("cancel")}
           </Button>
           <Button
             className="h-auto min-h-9 max-w-full whitespace-normal break-words"
@@ -204,10 +207,10 @@ export function ForwardDialog({
             onClick={() => void send()}
           >
             {sending
-              ? "Reenviando…"
+              ? t("forwarding")
               : selected
-                ? `Reenviar a ${selected.contact.name}`
-                : "Elige a quién"}
+                ? t("forwardTo", { nombre: selected.contact.name })
+                : t("chooseTarget")}
           </Button>
         </div>
       </div>

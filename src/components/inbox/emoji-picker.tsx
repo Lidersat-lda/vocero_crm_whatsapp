@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useTranslations } from "next-intl";
 import { Search, Smile, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { EMOJI_CATEGORIES, filterEmojis, type EmojiCategory } from "@/lib/emojis";
@@ -15,11 +16,11 @@ export function EmojiPicker({
   onSelect,
   onOpen,
   triggerContent,
-  triggerLabel = "Emojis",
-  triggerTitle = "Insertar emoji",
+  triggerLabel,
+  triggerTitle,
   triggerClassName,
   panelClassName,
-  optionLabel = "Insertar emoji",
+  optionLabel,
 }: {
   disabled: boolean;
   onSelect: (emoji: string) => void;
@@ -34,6 +35,10 @@ export function EmojiPicker({
   /** 072 — «Insertar emoji» en el compositor, «Reaccionar con» al reaccionar. */
   optionLabel?: string;
 }) {
+  const t = useTranslations("inbox.emoji");
+  const labelTrigger = triggerLabel ?? t("trigger");
+  const titleTrigger = triggerTitle ?? t("insert");
+  const labelOption = optionLabel ?? t("insert");
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState<EmojiCategory | "all">("all");
@@ -76,8 +81,8 @@ export function EmojiPicker({
         ref={trigger}
         type="button"
         disabled={disabled}
-        aria-label={triggerLabel}
-        title={triggerTitle}
+        aria-label={labelTrigger}
+        title={titleTrigger}
         aria-expanded={visible}
         aria-controls={visible ? id : undefined}
         aria-haspopup="dialog"
@@ -101,17 +106,17 @@ export function EmojiPicker({
         <div
           id={id}
           role="dialog"
-          aria-label="Selector de emojis"
+          aria-label={t("panelLabel")}
           className={cn(
             panelClassName ?? "absolute bottom-full left-2 right-2 z-30 mb-2 max-w-[360px]",
             "flex h-[min(360px,55dvh)] flex-col rounded-xl border border-border-strong bg-popover p-3 text-popover-foreground shadow-xl"
           )}
         >
           <div className="mb-2 flex items-center justify-between">
-            <p className="text-sm font-semibold">Emojis</p>
+            <p className="text-sm font-semibold">{t("title")}</p>
             <button
               type="button"
-              aria-label="Cerrar emojis"
+              aria-label={t("close")}
               className="rounded p-1 text-text-3 hover:bg-secondary hover:text-foreground"
               onClick={() => {
                 setOpen(false);
@@ -126,8 +131,8 @@ export function EmojiPicker({
             <input
               ref={searchBox}
               type="search"
-              aria-label="Buscar emojis"
-              placeholder="Buscar emoji…"
+              aria-label={t("searchLabel")}
+              placeholder={t("searchPlaceholder")}
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value);
@@ -138,10 +143,10 @@ export function EmojiPicker({
           </div>
           <div
             role="group"
-            aria-label="Categorías de emojis"
+            aria-label={t("categoriesLabel")}
             className="mb-2 flex shrink-0 gap-0.5 overflow-x-auto border-b pb-2"
           >
-            {[{ id: "all" as const, label: "Todos", icon: "🔎" }, ...EMOJI_CATEGORIES].map((item) => (
+            {[{ id: "all" as const, label: t("all"), icon: "🔎" }, ...EMOJI_CATEGORIES].map((item) => (
               <button
                 key={item.id}
                 type="button"
@@ -164,9 +169,9 @@ export function EmojiPicker({
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
             <p className="mb-1 text-xs font-medium text-text-3">
               {searching
-                ? "Resultados"
+                ? t("results")
                 : category === "all"
-                  ? "Todos"
+                  ? t("all")
                   : EMOJI_CATEGORIES.find((item) => item.id === category)?.label}
             </p>
             {matches.length > 0 ? (
@@ -176,7 +181,7 @@ export function EmojiPicker({
                     key={emoji.value}
                     type="button"
                     title={emoji.label}
-                    aria-label={`${optionLabel}: ${emoji.label}`}
+                    aria-label={`${labelOption}: ${emoji.label}`}
                     onClick={() => onSelect(emoji.value)}
                     className="flex h-9 min-w-0 items-center justify-center rounded-md text-2xl hover:bg-brand-tint focus-visible:bg-brand-tint focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand"
                   >
@@ -186,7 +191,7 @@ export function EmojiPicker({
               </div>
             ) : (
               <p role="status" className="py-6 text-center text-sm text-text-3">
-                No hay emojis que coincidan.
+                {t("none")}
               </p>
             )}
           </div>

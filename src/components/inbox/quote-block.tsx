@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { QuotedMessageDto } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { textoDeCita } from "./helpers";
@@ -20,8 +21,9 @@ export function QuoteBlock({
   onJump?: (messageId: string) => void;
   className?: string;
 }) {
+  const t = useTranslations("inbox.quote");
   const autor =
-    cita.direction === "in" ? contactName : cita.direction === "out" ? "Tú" : null;
+    cita.direction === "in" ? contactName : cita.direction === "out" ? t("you") : null;
   const contenido = (
     <>
       {autor && (
@@ -57,7 +59,7 @@ export function QuoteBlock({
         type="button"
         data-quote-of={id}
         onClick={() => onJump(id)}
-        title="Ir al mensaje citado"
+        title={t("jump")}
         className={cn(base, "transition-colors hover:bg-quote-hover")}
       >
         {contenido}

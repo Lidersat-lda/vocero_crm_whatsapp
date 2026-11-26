@@ -135,7 +135,7 @@ function BarraDeComandos({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Barra de comandos"
+        aria-label={t("cmdBar")}
         className="flex max-h-[70dvh] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-border-strong bg-popover text-popover-foreground shadow-2xl"
       >
         <div className="flex items-center gap-2 border-b px-3">
@@ -148,8 +148,8 @@ function BarraDeComandos({
             aria-expanded="true"
             aria-controls="barra-resultados"
             aria-activedescendant={resultados.length ? `barra-opcion-${activo}` : undefined}
-            aria-label="Buscar pantalla o conversación"
-            placeholder="Busca una pantalla o una conversación…"
+            aria-label={t("cmdSearchLabel")}
+            placeholder={t("cmdSearchPlaceholder")}
             onKeyDown={(e) => {
               if (e.key === "ArrowDown") {
                 e.preventDefault();
@@ -170,13 +170,13 @@ function BarraDeComandos({
         </div>
         <ul id="barra-resultados" ref={listaRef} role="listbox" className="min-h-0 flex-1 overflow-y-auto p-1.5">
           {resultados.length === 0 && (
-            <li className="px-3 py-6 text-center text-sm text-text-3">Nada coincide con «{q}».</li>
+            <li className="px-3 py-6 text-center text-sm text-text-3">{t("cmdNoMatch", { q })}</li>
           )}
           {resultados.map((r, i) => (
             <li key={r.clase === "pantalla" ? r.item.href : r.conv.id} role="presentation">
               {(i === 0 || i === primeraConversacion) && (
                 <span className="kicker block px-2.5 pb-1 pt-2 text-text-3" aria-hidden>
-                  {r.clase === "pantalla" ? "Pantallas" : "Conversaciones"}
+                  {r.clase === "pantalla" ? t("cmdScreens") : t("cmdConversations")}
                 </span>
               )}
               <div
@@ -207,7 +207,7 @@ function BarraDeComandos({
           ))}
         </ul>
         <p className="border-t px-3 py-2 text-[11.5px] text-text-3">
-          ↑ ↓ para moverte · Enter para ir · <kbd className="font-mono">?</kbd> para ver los atajos
+          {t("cmdHintBefore")}<kbd className="font-mono">?</kbd>{t("cmdHintAfter")}
         </p>
       </div>
     </Velo>
@@ -215,6 +215,7 @@ function BarraDeComandos({
 }
 
 function AyudaAtajos({ onClose }: { onClose: () => void }) {
+  const t = useTranslations("nav");
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -229,11 +230,11 @@ function AyudaAtajos({ onClose }: { onClose: () => void }) {
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Atajos de teclado"
+        aria-label={t("shortcutsTitle")}
         className="max-h-[80dvh] w-full max-w-md overflow-y-auto rounded-xl border border-border-strong bg-popover p-5 text-popover-foreground shadow-2xl"
       >
-        <h2 className="mb-1 font-semibold">Atajos de teclado</h2>
-        <p className="mb-4 text-xs text-text-3">En Mac, Ctrl es ⌘ y Alt es Option.</p>
+        <h2 className="mb-1 font-semibold">{t("shortcutsTitle")}</h2>
+        <p className="mb-4 text-xs text-text-3">{t("shortcutsMacNote")}</p>
         {grupos.map((g) => (
           <section key={g} className="mb-4 last:mb-0">
             <h3 className="kicker mb-2 text-text-3">{g}</h3>

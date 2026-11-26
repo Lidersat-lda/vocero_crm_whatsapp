@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { createPortal } from "react-dom";
 import { Plus, SmilePlus } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -29,6 +30,7 @@ export function FilaReacciones({
   /** Se llama tras elegir (para cerrar el panel que la contiene). */
   onElegido: () => void;
 }) {
+  const t = useTranslations("inbox.reactions");
   const elegir = (emoji: string) => {
     onElegido();
     reaccion.onReact(emoji);
@@ -36,7 +38,7 @@ export function FilaReacciones({
   const bloqueada = !!reaccion.bloqueo;
   return (
     <div>
-      <div role="group" aria-label="Reaccionar" className="flex items-center justify-between gap-0.5">
+      <div role="group" aria-label={t("react")} className="flex items-center justify-between gap-0.5">
         {REACCIONES_RAPIDAS.map((emoji) => {
           const puesta = reaccion.actual === emoji;
           return (
@@ -44,8 +46,8 @@ export function FilaReacciones({
               key={emoji}
               type="button"
               aria-pressed={puesta}
-              aria-label={puesta ? `Quitar reacción ${emoji}` : `Reaccionar con ${emoji}`}
-              title={reaccion.bloqueo ?? (puesta ? "Quitar tu reacción" : `Reaccionar con ${emoji}`)}
+              aria-label={puesta ? t("removeReaction", { emoji }) : t("reactWith", { emoji })}
+              title={reaccion.bloqueo ?? (puesta ? t("removeYours") : t("reactWith", { emoji }))}
               disabled={bloqueada}
               data-reaccionar={emoji}
               onClick={() => elegir(emoji)}
@@ -62,8 +64,8 @@ export function FilaReacciones({
           <button
             type="button"
             aria-pressed
-            aria-label={`Quitar reacción ${reaccion.actual}`}
-            title="Quitar tu reacción"
+            aria-label={t("removeReaction", { emoji: reaccion.actual })}
+            title={t("removeYours")}
             disabled={bloqueada}
             data-reaccionar={reaccion.actual}
             onClick={() => elegir(reaccion.actual!)}
@@ -76,11 +78,11 @@ export function FilaReacciones({
           disabled={bloqueada}
           onSelect={elegir}
           triggerContent={<Plus className="h-4 w-4" strokeWidth={2} />}
-          triggerLabel="Más reacciones"
-          triggerTitle={reaccion.bloqueo ?? "Más reacciones"}
+          triggerLabel={t("more")}
+          triggerTitle={reaccion.bloqueo ?? t("more")}
           triggerClassName="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-secondary text-text-2 hover:text-foreground disabled:opacity-40"
           panelClassName="fixed inset-x-3 top-1/2 z-[60] mx-auto w-auto max-w-[360px] -translate-y-1/2"
-          optionLabel="Reaccionar con"
+          optionLabel={t("reactWithLabel")}
         />
       </div>
       {reaccion.bloqueo && (
@@ -110,6 +112,7 @@ export function BotonReaccionar({
   reaccion: AccionReaccion;
   className?: string;
 }) {
+  const t = useTranslations("inbox.reactions");
   const [abierto, setAbierto] = useState(false);
   const boton = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
@@ -175,8 +178,8 @@ export function BotonReaccionar({
         ref={boton}
         type="button"
         onClick={() => setAbierto((v) => !v)}
-        aria-label="Reaccionar"
-        title="Reaccionar"
+        aria-label={t("react")}
+        title={t("react")}
         aria-haspopup="dialog"
         aria-expanded={abierto}
         data-boton-reaccionar={messageId}
@@ -189,7 +192,7 @@ export function BotonReaccionar({
           <div
             ref={panel}
             role="dialog"
-            aria-label="Reaccionar al mensaje"
+            aria-label={t("panelLabel")}
             data-panel-reaccionar={messageId}
             style={{ top: pos?.top ?? -9999, left: pos?.left ?? -9999, width: ANCHO }}
             className="fixed z-50 rounded-full border border-border-strong bg-popover px-1.5 py-1 text-popover-foreground shadow-pop"
@@ -219,6 +222,7 @@ export function ReaccionesBurbuja({
   /** Presente solo si ahora se puede quitar la reacción del equipo. */
   onQuitar?: () => void;
 }) {
+  const t = useTranslations("inbox.reactions");
   if (reacciones.length === 0) return null;
   const grupos = agruparReacciones(reacciones);
   return (
@@ -252,8 +256,8 @@ export function ReaccionesBurbuja({
             data-reaccion={g.emoji}
             data-actor="equipo"
             onClick={onQuitar}
-            aria-label={`${g.emoji} de ${quien}. Toca para quitar tu reacción`}
-            title={`${quien} · toca para quitarla`}
+            aria-label={t("fromWhoRemove", { emoji: g.emoji, quien })}
+            title={t("tapToRemove", { quien })}
             className={cn(clase, "hover:bg-secondary")}
           >
             {contenido}
@@ -264,7 +268,7 @@ export function ReaccionesBurbuja({
             role="img"
             data-reaccion={g.emoji}
             data-actor={g.delEquipo ? "equipo" : "cliente"}
-            aria-label={`${g.emoji} de ${quien}`}
+            aria-label={t("fromWho", { emoji: g.emoji, quien })}
             title={quien}
             className={clase}
           >

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Send, Square, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AudioPlayer, formatoTiempo } from "./audio-player";
@@ -31,18 +32,13 @@ function elegirFormato() {
   return FORMATOS.find((f) => MediaRecorder.isTypeSupported(f.mime)) ?? null;
 }
 
-function motivoDelError(err: unknown): string {
+/** La clave i18n del mensaje según el tipo de fallo del micrófono. */
+function claveDelError(err: unknown): "micDenied" | "micNotFound" | "micBusy" | "recordFailed" {
   const nombre = err instanceof DOMException ? err.name : "";
-  if (nombre === "NotAllowedError" || nombre === "SecurityError") {
-    return "Permite el micrófono en el navegador para grabar notas de voz.";
-  }
-  if (nombre === "NotFoundError" || nombre === "OverconstrainedError") {
-    return "No se encontró un micrófono en este equipo.";
-  }
-  if (nombre === "NotReadableError") {
-    return "Otro programa está usando el micrófono. Ciérralo y vuelve a intentar.";
-  }
-  return "No se pudo empezar a grabar. Vuelve a intentar.";
+  if (nombre === "NotAllowedError" || nombre === "SecurityError") return "micDenied";
+  if (nombre === "NotFoundError" || nombre === "OverconstrainedError") return "micNotFound";
+  if (nombre === "NotReadableError") return "micBusy";
+  return "recordFailed";
 }
 
 export function VoiceRecorder({
@@ -56,6 +52,7 @@ export function VoiceRecorder({
   /** No se pudo grabar: se cierra la grabadora y el compositor dice por qué. */
   onError: (mensaje: string) => void;
 }) {
+  const t = useTranslations("inbox.voice");
   const [fase, setFase] = useState<"pidiendo" | "grabando" | "lista" | "enviando">("pidiendo");
   const [segundos, setSegundos] = useState(0);
   const [niveles, setNiveles] = useState<number[]>(() => Array(NIVELES).fill(0));
@@ -88,11 +85,7 @@ export function VoiceRecorder({
     (async () => {
       const formato = elegirFormato();
       if (!navigator.mediaDevices?.getUserMedia || !formato) {
-        onError(
-          window.isSecureContext
-            ? "Este navegador no puede grabar audio. Prueba con Chrome, Edge, Firefox o Safari al día."
-            : "Grabar notas de voz necesita abrir el CRM por https."
-        );
+        onError(t(window.isSecureContext ? "noRecorder" : "needsHttps"));
         return;
       }
       let stream: MediaStream;
@@ -101,7 +94,7 @@ export function VoiceRecorder({
           audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true },
         });
       } catch (err) {
-        if (vivo) onError(motivoDelError(err));
+        if (vivo) onError(t(claveDelError(err)));
         return;
       }
       if (!vivo) {
@@ -226,8 +219,8 @@ export function VoiceRecorder({
           type="button"
           onClick={descartar}
           disabled={fase === "enviando"}
-          aria-label="Descartar nota de voz"
-          title="Descartar"
+          aria-label={t("discard")}
+          title={t("discardShort")}
           className="rounded p-1.5 text-text-3 transition-colors hover:bg-secondary hover:text-destructive disabled:opacity-40"
         >
           <Trash2 className="h-[18px] w-[18px]" strokeWidth={1.7} />
@@ -247,7 +240,7 @@ export function VoiceRecorder({
               {formatoTiempo(segundos)}
             </span>
             <span className="sr-only">
-              {fase === "pidiendo" ? "Pidiendo el micrófono…" : "Grabando nota de voz"}
+              {fase === "pidiendo" ? t("requesting") : t("recording")}
             </span>
             <div aria-hidden className="flex h-6 min-w-0 flex-1 items-center gap-px overflow-hidden">
               {niveles.map((n, i) => (
@@ -262,8 +255,8 @@ export function VoiceRecorder({
               <button
                 type="button"
                 onClick={() => recorder.current?.state === "recording" && recorder.current.stop()}
-                aria-label="Detener y escuchar"
-                title="Detener y escuchar antes de enviar"
+                aria-label={t("stop")}
+                title={t("stopTitle")}
                 className="rounded-full p-1.5 text-danger-text transition-colors hover:bg-danger-tint"
               >
                 <Square className="h-4 w-4" fill="currentColor" strokeWidth={0} />
@@ -276,7 +269,7 @@ export function VoiceRecorder({
           type="button"
           onClick={() => void enviar()}
           disabled={fase === "pidiendo" || fase === "enviando"}
-          aria-label="Enviar nota de voz"
+          aria-label={t("send")}
           className={cn(
             "flex h-[32px] w-[32px] shrink-0 items-center justify-center rounded-full bg-brand text-brand-fg transition-[opacity,background-color] hover:bg-brand-hover",
             (fase === "pidiendo" || fase === "enviando") && "opacity-40"
