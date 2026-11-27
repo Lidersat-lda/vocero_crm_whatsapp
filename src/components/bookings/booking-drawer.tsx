@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { CalendarClock, MessageSquareText, Sparkles, Video, X } from "lucide-react";
 import { addDaysISO } from "@/lib/time/slots";
@@ -45,6 +46,9 @@ export function BookingDrawer({
   /** La cita se movió: el calendario salta a su día nuevo. */
   onRescheduled: (startUtc: string) => void;
 }) {
+  const t = useTranslations("bookings.drawer");
+  const tc = useTranslations("bookings.common");
+  const ts = useTranslations("bookings.status");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [rescheduling, setRescheduling] = useState(false);
@@ -87,7 +91,7 @@ export function BookingDrawer({
           panel es lateral y NO modal, como el detalle de Google: tocar otra
           cita del calendario cambia el panel sin cerrarlo primero. */}
       <button
-        aria-label="Cerrar la cita"
+        aria-label={t("closeOverlay")}
         tabIndex={-1}
         onClick={onClose}
         className="fixed inset-0 z-40 bg-overlay md:hidden"
@@ -95,15 +99,15 @@ export function BookingDrawer({
 
       <aside
         role="dialog"
-        aria-label={`${isSession ? "Cita" : "Bloqueo"}: ${bookingTitle(b)}`}
+        aria-label={t("dialogLabel", { kind: isSession ? t("session") : ts("block"), title: bookingTitle(b, ts) })}
         className="fixed inset-y-0 right-0 z-50 flex w-[min(400px,94vw)] flex-col border-l bg-popover shadow-pop lg:static lg:z-auto lg:w-[360px] lg:shrink-0 lg:shadow-none"
       >
         <header className="flex items-center justify-between border-b px-4 py-3">
-          <h3 className="kicker text-text-2">{isSession ? "Cita" : "Bloqueo de horario"}</h3>
+          <h3 className="kicker text-text-2">{isSession ? t("session") : t("blockTitle")}</h3>
           <button
             autoFocus
             onClick={onClose}
-            aria-label="Cerrar el panel de la cita"
+            aria-label={t("closePanel")}
             className="rounded p-1 text-text-3 hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-soft"
           >
             <X className="h-4 w-4" strokeWidth={1.7} />
@@ -122,16 +126,16 @@ export function BookingDrawer({
                     b.status === "cancelada" && "text-text-3 line-through"
                   )}
                 >
-                  {bookingTitle(b)}
+                  {bookingTitle(b, ts)}
                 </p>
                 {first && last && (
                   <p className="mt-0.5 text-sm text-text-2 first-letter:uppercase">
                     {longDayLabel(first.day)} · {hhmm(first.startMin)} – {hhmm(last.endMin)}
-                    {last.day !== first.day && " del día siguiente"}
+                    {last.day !== first.day && t("nextDaySuffix")}
                   </p>
                 )}
                 <p className="text-xs text-text-3">
-                  {b.durationMinutes} min · {timezone}
+                  {tc("minCount", { min: b.durationMinutes })} · {timezone}
                 </p>
               </div>
             </div>
@@ -148,21 +152,21 @@ export function BookingDrawer({
                         : "default"
                 }
               >
-                {statusLabel(b)}
+                {statusLabel(b, ts)}
               </Badge>
               {isSession && (
                 <Badge variant="secondary" className="gap-1">
                   {b.source === "ai" && <Sparkles className="h-3 w-3" />}
-                  {b.source === "ai" ? "Agendó la IA" : "Manual"}
+                  {b.source === "ai" ? tc("aiScheduled") : tc("manual")}
                 </Badge>
               )}
-              {b.isTest && <Badge variant="secondary">Prueba del Laboratorio</Badge>}
-              {canRetrySync(b) && <Badge variant="warning">Sin enlace</Badge>}
+              {b.isTest && <Badge variant="secondary">{t("testBadge")}</Badge>}
+              {canRetrySync(b) && <Badge variant="warning">{t("noLinkBadge")}</Badge>}
             </div>
 
             {active && endMs < nowMs && isSession && (
               <p className="rounded-sm bg-warning-tint px-3 py-2 text-xs text-warning-text">
-                La hora ya pasó: márcala como realizada o como que no asistió.
+                {t("pastWarning")}
               </p>
             )}
           </section>
@@ -175,7 +179,7 @@ export function BookingDrawer({
                   href={`/inbox?contact=${b.contact.id}`}
                   className="flex w-full items-center justify-center gap-2 rounded-md border bg-secondary px-3 py-2 text-sm font-medium hover:bg-accent"
                 >
-                  <MessageSquareText className="h-4 w-4" /> Abrir conversación
+                  <MessageSquareText className="h-4 w-4" /> {t("openConversation")}
                 </Link>
               )}
               {b.meetingLink && (
@@ -185,17 +189,17 @@ export function BookingDrawer({
                   rel="noreferrer noopener"
                   className="flex items-center gap-2 break-all text-sm text-brand-text hover:underline"
                 >
-                  <Video className="h-4 w-4 shrink-0" /> Enlace de la reunión
+                  <Video className="h-4 w-4 shrink-0" /> {t("meetingLink")}
                 </a>
               )}
               {b.connector === "google" && (
                 <p className="text-xs text-text-3">
-                  Mueve y cancela desde Vocero: los cambios hechos en Google Calendar no se importan.
+                  {t("googleNote")}
                 </p>
               )}
               {b.notes && isSession && (
                 <div>
-                  <p className="kicker mb-1">Notas</p>
+                  <p className="kicker mb-1">{t("notes")}</p>
                   <p className="whitespace-pre-wrap text-sm text-text-2">{b.notes}</p>
                 </div>
               )}
@@ -209,7 +213,7 @@ export function BookingDrawer({
             <section className="border-b p-4">
               <div className="space-y-2 rounded-sm bg-subtle p-3">
                 <p className="text-sm text-text-2">
-                  Esta cita quedó sin enlace: el proveedor no respondió.
+                  {t("noLinkTitle")}
                 </p>
                 <Button
                   size="sm"
@@ -217,7 +221,7 @@ export function BookingDrawer({
                   disabled={busy}
                   onClick={() => void run({ action: "retry_link" })}
                 >
-                  Reintentar enlace
+                  {t("retryLink")}
                 </Button>
               </div>
             </section>
@@ -252,7 +256,7 @@ export function BookingDrawer({
               disabled={busy}
               onClick={() => setRescheduling((r) => !r)}
             >
-              <CalendarClock className="h-3.5 w-3.5" /> Reprogramar
+              <CalendarClock className="h-3.5 w-3.5" /> {t("reschedule")}
             </Button>
             {/* Un bloqueo no se "realiza" ni tiene quien falte: solo se mueve
                 o se quita. */}
@@ -264,7 +268,7 @@ export function BookingDrawer({
                   disabled={busy}
                   onClick={() => void run({ action: "status", status: "realizada" })}
                 >
-                  Realizada
+                  {ts("realizada")}
                 </Button>
                 <Button
                   size="sm"
@@ -272,7 +276,7 @@ export function BookingDrawer({
                   disabled={busy}
                   onClick={() => void run({ action: "status", status: "no_show" })}
                 >
-                  No asistió
+                  {ts("no_show")}
                 </Button>
               </>
             )}
@@ -283,7 +287,7 @@ export function BookingDrawer({
               className="text-danger-text"
               onClick={() => void run({ action: "cancel" })}
             >
-              {isSession ? "Cancelar cita" : "Quitar bloqueo"}
+              {isSession ? t("cancelAppointment") : t("removeBlock")}
             </Button>
           </footer>
         )}
@@ -310,6 +314,9 @@ function Reschedule({
   onCancel: () => void;
   onPick: (startUtc: string) => void;
 }) {
+  const t = useTranslations("bookings.drawer");
+  const tc = useTranslations("bookings.common");
+  const tcm = useTranslations("common");
   const [slots, setSlots] = useState<DaySlot[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [day, setDay] = useState<string | null>(null);
@@ -342,33 +349,31 @@ function Reschedule({
   const times = days.find(([d]) => d === selected)?.[1] ?? [];
 
   return (
-    <section className="space-y-3 border-b p-4" aria-label="Mover a">
+    <section className="space-y-3 border-b p-4" aria-label={t("moveTo")}>
       <div className="flex items-center justify-between">
-        <p className="kicker">Mover a</p>
+        <p className="kicker">{t("moveTo")}</p>
         <button
           type="button"
           onClick={onCancel}
           className="text-xs font-medium text-text-3 hover:text-foreground"
         >
-          Cancelar
+          {tcm("cancel")}
         </button>
       </div>
 
-      {slots === null && <p className="text-sm text-text-3">Buscando huecos libres…</p>}
+      {slots === null && <p className="text-sm text-text-3">{t("searching")}</p>}
       {slots !== null && days.length === 0 && (
         <p className="text-sm text-text-3">
-          {failed
-            ? "No se pudo comprobar la disponibilidad. Intenta de nuevo."
-            : "No hay huecos libres para mover esta cita."}
+          {failed ? t("availFailed") : t("noSlots")}
         </p>
       )}
 
       {days.length > 0 && (
         <>
-          <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1" role="group" aria-label="Días con huecos">
+          <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1" role="group" aria-label={t("daysGroup")}>
             {days.map(([d, list]) => {
               const h = dayHeading(d);
-              const prefix = d === today ? "Hoy" : d === addDaysISO(today, 1) ? "Mañana" : h.weekday;
+              const prefix = d === today ? tc("today") : d === addDaysISO(today, 1) ? t("tomorrow") : h.weekday;
               return (
                 <button
                   key={d}
@@ -385,12 +390,12 @@ function Reschedule({
                   <span className="text-sm font-semibold tabular-nums">
                     {h.day} {h.month}
                   </span>
-                  <span className="text-[10.5px] text-text-3">{list.length} libres</span>
+                  <span className="text-[10.5px] text-text-3">{t("freeCount", { count: list.length })}</span>
                 </button>
               );
             })}
           </div>
-          <div className="grid grid-cols-4 gap-1.5" role="group" aria-label="Horarios libres">
+          <div className="grid grid-cols-4 gap-1.5" role="group" aria-label={t("slotsGroup")}>
             {times.map((s) => (
               <button
                 key={s.startUtc}

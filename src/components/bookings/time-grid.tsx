@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef } from "react";
+import { useTranslations } from "next-intl";
 import { AlertTriangle, Sparkles } from "lucide-react";
 import {
   bookingSegments,
@@ -62,6 +63,7 @@ export function TimeGrid({
   onEmptySlot: (day: string, time: string) => void;
   onOpenDay: (day: string) => void;
 }) {
+  const tg = useTranslations("bookings.grid");
   const scrollRef = useRef<HTMLDivElement>(null);
   const scrolledFor = useRef<string | null>(null);
 
@@ -120,7 +122,7 @@ export function TimeGrid({
               type="button"
               onClick={() => onOpenDay(day)}
               disabled={!multi}
-              aria-label={`Ver el ${h.weekday} ${h.day} en la vista de día`}
+              aria-label={tg("viewDayLabel", { weekday: h.weekday, day: h.day })}
               className="sticky top-0 z-30 flex flex-col items-center gap-0.5 border-b border-l bg-card py-2 transition-colors enabled:hover:bg-row-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-soft"
             >
               <span className={cn("kicker", isToday && "text-brand-text")}>{h.weekday}</span>
@@ -243,10 +245,14 @@ function EventBlock({
   selected: boolean;
   onSelect: (b: Booking) => void;
 }) {
+  const tg = useTranslations("bookings.grid");
+  const tc = useTranslations("bookings.common");
+  const ts = useTranslations("bookings.status");
+  const tl = useTranslations("bookings.list");
   const { booking: b, startMin, endMin, col, cols } = placed;
   const top = (startMin / 60) * HOUR_PX;
   const height = Math.max(MIN_EVENT_PX, ((endMin - startMin) / 60) * HOUR_PX - 2);
-  const title = bookingTitle(b);
+  const title = bookingTitle(b, ts);
   const start = hhmm(startMin);
   const end = hhmm(endMin);
   const range = `${placed.continuesBefore ? "…" : start} – ${placed.continuesAfter ? "…" : end}`;
@@ -262,7 +268,7 @@ function EventBlock({
         e.stopPropagation();
         onSelect(b);
       }}
-      aria-label={`${title}, ${start} a ${end}`}
+      aria-label={tg("eventLabel", { title, start, end })}
       className={cn(
         "absolute z-10 overflow-hidden rounded-[6px] border text-left leading-tight shadow-sm transition-[box-shadow,filter] hover:brightness-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-soft",
         cols > 1 ? "px-1" : "px-1.5",
@@ -283,13 +289,13 @@ function EventBlock({
     >
       <span className="flex min-w-0 max-w-full items-center gap-1 font-semibold">
         {b.source === "ai" && b.kind === "session" && (
-          <Sparkles aria-label="Agendó la IA" className="h-3 w-3 shrink-0" strokeWidth={2} />
+          <Sparkles aria-label={tc("aiScheduled")} className="h-3 w-3 shrink-0" strokeWidth={2} />
         )}
         {hasDeliveryIssue(b) && (
-          <AlertTriangle aria-label="Sin enlace de la reunión" className="h-3 w-3 shrink-0" strokeWidth={2} />
+          <AlertTriangle aria-label={tl("noLink")} className="h-3 w-3 shrink-0" strokeWidth={2} />
         )}
         <span className="truncate">
-          {b.isTest && "Prueba · "}
+          {b.isTest && tg("testPrefix")}
           {title}
         </span>
       </span>

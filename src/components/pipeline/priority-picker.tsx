@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import type { PriorityValue } from "@/lib/types";
 import { PRIORITY_LABELS, PRIORITY_VALUES } from "@/server/leads/priority";
@@ -36,6 +37,7 @@ export function PriorityPicker({
   value: PriorityValue | null;
   onChange: (value: PriorityValue | null) => void;
 }) {
+  const t = useTranslations("pipeline.priorityPicker");
   return (
     <div className="flex flex-wrap items-center gap-1.5">
       {PRIORITY_VALUES.map((p) => (
@@ -61,7 +63,7 @@ export function PriorityPicker({
             : "text-text-3 hover:bg-accent"
         )}
       >
-        Sin prioridad
+        {t("noPriority")}
       </button>
     </div>
   );

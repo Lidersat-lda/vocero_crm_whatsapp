@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { MessageSquareText, X } from "lucide-react";
 import type {
@@ -47,6 +48,8 @@ export function LeadDrawer({
   onAmount: (cents: number | null) => void;
   onPriority: (value: PriorityValue | null) => void;
 }) {
+  const t = useTranslations("pipeline.drawer");
+  const tc = useTranslations("common");
   const [ficha, setFicha] = useState<FichaDto>({});
   // 018: de qué anuncio llegó; null si escribió por su cuenta.
   const [anuncio, setAnuncio] = useState<AnuncioDto | null>(null);
@@ -107,7 +110,7 @@ export function LeadDrawer({
     <>
       {/* Velo: cerrar tocando fuera es lo que uno intenta primero. */}
       <button
-        aria-label="Cerrar el trato"
+        aria-label={t("closeOverlay")}
         tabIndex={-1}
         onClick={onClose}
         className="fixed inset-0 z-40 bg-overlay"
@@ -116,16 +119,16 @@ export function LeadDrawer({
       <aside
         role="dialog"
         aria-modal="true"
-        aria-label={`Trato de ${lead.contact.name}`}
+        aria-label={t("dealLabel", { name: lead.contact.name })}
         className="fixed inset-y-0 right-0 z-50 flex w-[min(360px,92vw)] flex-col border-l bg-popover shadow-pop"
       >
         <header className="flex items-center justify-between border-b px-4 py-3">
           <h3 className="kicker text-text-2">
-            Trato
+            {t("deal")}
           </h3>
           <button
             onClick={onClose}
-            aria-label="Cerrar el panel del trato"
+            aria-label={t("closePanel")}
             className="rounded p-1 text-text-3 hover:bg-accent hover:text-foreground"
           >
             <X className="h-4 w-4" strokeWidth={1.7} />
@@ -154,11 +157,11 @@ export function LeadDrawer({
                 href={`/inbox?contact=${lead.contact.id}`}
                 className="mt-3 flex w-full items-center justify-center gap-2 rounded-md border bg-secondary px-3 py-2 text-sm font-medium hover:bg-accent"
               >
-                <MessageSquareText className="h-4 w-4" /> Abrir conversación
+                <MessageSquareText className="h-4 w-4" /> {t("openConversation")}
               </Link>
             ) : (
               <p className="mt-3 text-xs text-text-3">
-                Todavía no hay conversación con este contacto.
+                {t("noConversation")}
               </p>
             )}
 
@@ -172,7 +175,7 @@ export function LeadDrawer({
           {/* Cuánto */}
           <section className="border-b p-4">
             <p className="mb-2 kicker">
-              Monto ({moneda})
+              {t("amount", { moneda })}
             </p>
             {editandoMonto ? (
               <>
@@ -187,16 +190,16 @@ export function LeadDrawer({
                     }
                     if (e.key === "Escape") setEditandoMonto(false);
                   }}
-                  placeholder="12,500"
-                  aria-label="Monto del trato"
+                  placeholder={t("amountPlaceholder")}
+                  aria-label={t("amountLabel")}
                   className="h-8 text-sm"
                 />
                 <p className="mt-1 text-xs text-text-3">
                   {montoInvalido
-                    ? "No se entiende ese importe."
+                    ? t("invalid")
                     : montoParseado === null
-                      ? "Déjalo vacío para quitar el monto."
-                      : `Se guardará como ${formatMoneyCents(montoParseado, moneda)}`}
+                      ? t("emptyHint")
+                      : t("willSave", { monto: formatMoneyCents(montoParseado, moneda) ?? "" })}
                 </p>
                 <div className="mt-2 flex gap-1.5">
                   <Button
@@ -207,21 +210,21 @@ export function LeadDrawer({
                       onAmount(montoParseado);
                     }}
                   >
-                    Guardar
+                    {tc("save")}
                   </Button>
                   <Button
                     size="sm"
                     variant="ghost"
                     onClick={() => setEditandoMonto(false)}
                   >
-                    Cancelar
+                    {tc("cancel")}
                   </Button>
                 </div>
               </>
             ) : (
               <button
                 onClick={() => setEditandoMonto(true)}
-                aria-label="Editar el monto"
+                aria-label={t("editAmount")}
                 className={cn(
                   "w-full rounded px-1 py-1 text-left text-sm tabular-nums hover:bg-accent",
                   lead.amountCents === null
@@ -230,7 +233,7 @@ export function LeadDrawer({
                 )}
               >
                 {lead.amountCents === null
-                  ? "Sin monto — captúralo"
+                  ? t("noAmount")
                   : formatMoneyCents(lead.amountCents, moneda)}
               </button>
             )}
@@ -239,7 +242,7 @@ export function LeadDrawer({
           {/* A quién llamar primero */}
           <section className="border-b p-4">
             <p className="mb-2 kicker">
-              Prioridad
+              {t("priority")}
             </p>
             <PriorityPicker value={lead.priority} onChange={onPriority} />
           </section>
@@ -247,7 +250,7 @@ export function LeadDrawer({
           {/* Dónde va */}
           <section className="border-b p-4">
             <p className="mb-2 kicker">
-              Etapa
+              {t("stage")}
             </p>
             <div className="flex flex-wrap gap-1.5">
               {stages.map((s) => {
@@ -257,7 +260,7 @@ export function LeadDrawer({
                     key={s.id}
                     onClick={() => !actual && onMoveStage(s.id)}
                     aria-pressed={actual}
-                    aria-label={`Mover a ${s.name}`}
+                    aria-label={t("moveTo", { name: s.name })}
                     className={cn(
                       "rounded-full border px-2.5 py-1 text-xs transition-colors",
                       actual

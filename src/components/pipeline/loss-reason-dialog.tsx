@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { LOSS_REASON_LABEL, type LossReason } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -22,6 +23,8 @@ export function LossReasonDialog({
   onCancel: () => void;
   onConfirm: (reason: LossReason, note: string) => void;
 }) {
+  const t = useTranslations("pipeline.loss");
+  const tc = useTranslations("common");
   const [reason, setReason] = useState<LossReason | null>(null);
   const [note, setNote] = useState("");
 
@@ -32,14 +35,13 @@ export function LossReasonDialog({
     >
       <div
         role="dialog"
-        aria-label="Motivo de pérdida"
+        aria-label={t("dialogLabel")}
         className="w-full max-w-md rounded-lg border bg-popover p-5 shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <h3 className="mb-1 font-semibold">¿Por qué se perdió?</h3>
+        <h3 className="mb-1 font-semibold">{t("title")}</h3>
         <p className="mb-4 text-xs text-text-3">
-          {leadName} pasa a Perdido. El motivo es lo único que después explica
-          qué cambiar: sin él, la gráfica de pérdidas no dice nada.
+          {t("subtitle", { leadName })}
         </p>
 
         <div className="space-y-2">
@@ -62,7 +64,7 @@ export function LossReasonDialog({
 
         <div className="mt-3 space-y-1.5">
           <label className="text-sm font-medium" htmlFor="loss-note">
-            Nota (opcional)
+            {t("note")}
           </label>
           <Textarea
             id="loss-note"
@@ -70,19 +72,19 @@ export function LossReasonDialog({
             onChange={(e) => setNote(e.target.value)}
             rows={2}
             maxLength={500}
-            placeholder="Se fue con una agencia local por la mitad del precio"
+            placeholder={t("notePlaceholder")}
           />
         </div>
 
         <div className="mt-4 flex justify-end gap-2">
           <Button variant="ghost" onClick={onCancel}>
-            Cancelar
+            {tc("cancel")}
           </Button>
           <Button
             disabled={!reason}
             onClick={() => reason && onConfirm(reason, note.trim())}
           >
-            Marcar como perdido
+            {t("confirm")}
           </Button>
         </div>
       </div>
