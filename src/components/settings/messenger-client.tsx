@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { AlertTriangle, CheckCircle2, Copy, Info } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -45,25 +46,14 @@ type WebhookInfo = {
   signatureLayer: boolean;
 };
 
-const HELP: Record<Source, { title: string; items: string[] }> = {
-  zernio: {
-    title: "Vincula tu página en Zernio y pega aquí tu API key",
-    items: [
-      "La página se vincula en el panel de Zernio (Accounts → Connect), no desde aquí.",
-      "La API key se crea en Zernio → Settings → API Keys y se muestra una sola vez (empieza con sk_).",
-    ],
-  },
-  meta: {
-    title: "Crea una app en developers.facebook.com con el producto Messenger",
-    items: [
-      "El ID de la página está en la sección «Información» de la página, o en Messenger → Configuración → Tokens de acceso.",
-      "Genera ahí el token de la página con el permiso pages_messaging. Uno de larga duración evita reconectar cada dos meses.",
-      "Sin App Review, la página solo recibe mensajes de cuentas con un rol en la app (administradores, desarrolladores, testers).",
-    ],
-  },
+const HELP_KEYS: Record<Source, { titleKey: string; itemsKey: string }> = {
+  zernio: { titleKey: "helpZernioTitle", itemsKey: "helpZernioItems" },
+  meta: { titleKey: "helpMetaTitle", itemsKey: "helpMetaItems" },
 };
 
 export function MessengerClient() {
+  const t = useTranslations("settings.messenger");
+  const tc = useTranslations("common");
   const [connection, setConnection] = useState<Connection | null>(null);
   const [webhook, setWebhook] = useState<WebhookInfo | null>(null);
   const [loaded, setLoaded] = useState(false);
@@ -114,12 +104,12 @@ export function MessengerClient() {
       const data = (await res?.json().catch(() => null)) as {
         error?: { message?: string };
       } | null;
-      setError(data?.error?.message ?? "No se pudo conectar la página");
+      setError(data?.error?.message ?? t("saveError"));
       return;
     }
     const data = (await res.json()) as { pageName?: string | null };
     setToken("");
-    setSaved(data.pageName ? `Página conectada: ${data.pageName}` : "Conexión guardada");
+    setSaved(data.pageName ? t("savedPageName", { name: data.pageName }) : t("savedGeneric"));
     void refetch();
   }
 
@@ -133,9 +123,10 @@ export function MessengerClient() {
     }
   }
 
-  if (!loaded) return <p className="text-sm text-muted-foreground">Cargando…</p>;
+  if (!loaded) return <p className="text-sm text-muted-foreground">{tc("loading")}</p>;
 
-  const help = HELP[source];
+  const helpKeys = HELP_KEYS[source];
+  const helpItems = t.raw(helpKeys.itemsKey) as string[];
   const canSave = token.trim().length > 0 && pageId.trim().length > 0;
 
   return (
@@ -145,11 +136,10 @@ export function MessengerClient() {
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
           <div>
             <p className="font-medium text-danger-text">
-              El token expiró o fue revocado.
+              {t("reconnectTitle")}
             </p>
             <p className="text-danger-text opacity-80">
-              Los envíos por Messenger están pausados. Pega uno nuevo abajo para
-              reconectar.
+              {t("reconnectBody")}
             </p>
           </div>
         </div>
@@ -160,33 +150,31 @@ export function MessengerClient() {
           <CheckCircle2 className="h-5 w-5 text-success" />
           <div className="flex-1 text-sm">
             <p className="font-medium text-success-text">
-              Conectado por {connection.source === "zernio" ? "Zernio" : "Meta"}
+              {t("connectedBy", { src: connection.source === "zernio" ? "Zernio" : "Meta" })}
               {connection.pageName ? `: ${connection.pageName}` : ""}
             </p>
             <p className="text-success-text opacity-80">
               {connection.source === "zernio"
-                ? `Cuenta ${connection.accountRef}`
-                : `Página ${connection.pageId}`}{" "}
-              · token que termina en ····{connection.tokenLast4}
+                ? t("accountLineZernio", { ref: connection.accountRef ?? "", last4: connection.tokenLast4 })
+                : t("accountLineMeta", { ref: connection.pageId ?? "", last4: connection.tokenLast4 })}
             </p>
           </div>
-          <Badge variant="success">Messenger activo</Badge>
+          <Badge variant="success">{t("badge")}</Badge>
         </div>
       )}
 
       <Card>
         <CardHeader>
           <CardTitle>
-            {connection ? "Reconectar Messenger" : "Conectar Messenger"}
+            {connection ? t("reconnectCardTitle") : t("connectCardTitle")}
           </CardTitle>
           <CardDescription>
-            Los mensajes que la gente le escribe a tu página entran a la misma
-            bandeja que WhatsApp, con su distintivo de canal. {help.title}.
+            {t("connectDescPrefix")}{t(helpKeys.titleKey)}.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
-            <Label>¿De dónde llegan los mensajes?</Label>
+            <Label>{t("sourceLabel")}</Label>
             <div className="flex flex-wrap gap-2">
               {(["zernio", "meta"] as const).map((s) => (
                 <button
@@ -201,14 +189,14 @@ export function MessengerClient() {
                       : "border-border-strong hover:bg-accent"
                   )}
                 >
-                  {s === "zernio" ? "Zernio (API unificada)" : "App propia de Meta"}
+                  {s === "zernio" ? t("sourceZernio") : t("sourceMeta")}
                 </button>
               ))}
             </div>
           </div>
 
           <ul className="list-disc space-y-1 pl-5 text-xs text-text-2">
-            {help.items.map((item, i) => (
+            {helpItems.map((item, i) => (
               <li key={i}>{item}</li>
             ))}
           </ul>
@@ -217,7 +205,7 @@ export function MessengerClient() {
             <ZernioConnect
               endpoint="/api/settings/messenger"
               extraBody={{ source: "zernio" }}
-              what="tu página de Facebook"
+              what={t("zernioWhat")}
               idPrefix="fb"
               onSaved={() => void refetch()}
             />
@@ -225,7 +213,7 @@ export function MessengerClient() {
             <>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-1.5">
-                  <Label htmlFor="fb-page-id">ID de la página</Label>
+                  <Label htmlFor="fb-page-id">{t("pageId")}</Label>
                   <Input
                     id="fb-page-id"
                     value={pageId}
@@ -235,7 +223,7 @@ export function MessengerClient() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="fb-token">Token de la página</Label>
+                  <Label htmlFor="fb-token">{t("pageToken")}</Label>
                   <Input
                     id="fb-token"
                     type="password"
@@ -251,7 +239,7 @@ export function MessengerClient() {
               {saved && <p className="text-sm text-success-text">{saved} ✓</p>}
 
               <Button disabled={saving || !canSave} onClick={() => void save()}>
-                {saving ? "Probando…" : "Probar y guardar"}
+                {saving ? t("testing") : t("testSave")}
               </Button>
             </>
           )}
@@ -262,10 +250,9 @@ export function MessengerClient() {
         <p className="flex items-start gap-2 text-xs text-text-2">
           <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
           <span>
-            El webhook lo da de alta Vocero en tu Zernio al conectar, limitado a
-            tus cuentas. Si un día dejan de llegar mensajes, revisa{" "}
+            {t("webhookNote")}
             <Link href="/settings/channels" className="font-semibold underline">
-              el estado de los canales
+              {t("channelsStatus")}
             </Link>
             .
           </span>
@@ -274,22 +261,20 @@ export function MessengerClient() {
         webhook?.messengerUrl && (
           <Card>
             <CardHeader>
-              <CardTitle>Webhook de Messenger</CardTitle>
+              <CardTitle>{t("webhookTitle")}</CardTitle>
               <CardDescription>
-                En tu app de Meta: Messenger → Configuración → Webhooks. Objeto{" "}
-                <code>page</code>, campo <code>messages</code>. Pega esta URL y
-                este token de verificación, y suscribe la página a la app.
+                {t.rich("webhookDesc", { c: (chunks) => <code>{chunks}</code> })}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
               <div className="space-y-1.5">
-                <Label>URL de callback</Label>
+                <Label>{t("callbackUrl")}</Label>
                 <div className="flex gap-2">
                   <Input readOnly value={webhook.messengerUrl} className="font-mono text-xs" />
                   <Button
                     variant="outline"
                     size="icon"
-                    aria-label="Copiar la URL"
+                    aria-label={t("copyUrl")}
                     onClick={() => void copy(webhook.messengerUrl!, "url")}
                   >
                     {copied === "url" ? <CheckCircle2 className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
@@ -297,13 +282,13 @@ export function MessengerClient() {
                 </div>
               </div>
               <div className="space-y-1.5">
-                <Label>Token de verificación</Label>
+                <Label>{t("verifyToken")}</Label>
                 <div className="flex gap-2">
                   <Input readOnly value={webhook.verifyToken} className="font-mono text-xs" />
                   <Button
                     variant="outline"
                     size="icon"
-                    aria-label="Copiar el token de verificación"
+                    aria-label={t("copyToken")}
                     onClick={() => void copy(webhook.verifyToken, "token")}
                   >
                     {copied === "token" ? <CheckCircle2 className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
@@ -312,9 +297,7 @@ export function MessengerClient() {
               </div>
               <p className="flex items-start gap-2 text-xs text-text-2">
                 <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                {webhook.signatureLayer
-                  ? "Cada entrega se verifica con la firma del App Secret de tu app."
-                  : "Define META_APP_SECRET en la instancia para que además se verifique la firma de cada entrega."}
+                {webhook.signatureLayer ? t("sigActive") : t("sigInactive")}
               </p>
             </CardContent>
           </Card>
