@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Copy, PlugZap, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -16,25 +17,24 @@ type App = {
   requestCount: number;
 };
 
-const TITULOS: Record<App["scopes"][number], string> = {
-  read: "Leer",
-  operate: "Operar",
-  configure: "Configurar el agente",
+const SCOPE_KEY: Record<App["scopes"][number], string> = {
+  read: "scopeRead",
+  operate: "scopeOperate",
+  configure: "scopeConfigure",
 };
-
-function fecha(iso: string | null) {
-  if (!iso) return "nunca";
-  return new Date(iso).toLocaleString("es-MX", { dateStyle: "medium", timeStyle: "short" });
-}
 
 /**
  * 069 — Las apps conectadas por OAuth (claude.ai, ChatGPT, Claude Code sin
  * llave). Cada una actúa como quien la autorizó; desconectarla es inmediato.
  */
 export function OAuthApps({ origen }: { origen: string }) {
+  const t = useTranslations("settings.oauth");
+  const tc = useTranslations("common");
   const [apps, setApps] = useState<App[] | null>(null);
   const mcp = `${origen}/api/v1/mcp`;
   const [copiado, setCopiado] = useState(false);
+  const fecha = (iso: string | null) =>
+    iso ? new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) : t("never");
 
   const cargar = useCallback(async () => {
     const res = await fetch("/api/settings/oauth-apps").catch(() => null);
@@ -47,7 +47,7 @@ export function OAuthApps({ origen }: { origen: string }) {
   }, [cargar]);
 
   async function desconectar(a: App) {
-    if (!window.confirm(`¿Desconectar «${a.clientName}»? Dejará de tener acceso de inmediato.`)) return;
+    if (!window.confirm(t("confirmDisconnect", { name: a.clientName }))) return;
     const res = await fetch(`/api/settings/oauth-apps/${a.id}`, { method: "DELETE" }).catch(() => null);
     if (res?.ok) void cargar();
   }
@@ -55,11 +55,9 @@ export function OAuthApps({ origen }: { origen: string }) {
   return (
     <Card id="mcp" data-testid="apps-conectadas" className="scroll-mt-4">
       <CardHeader>
-        <CardTitle>Apps conectadas</CardTitle>
+        <CardTitle>{t("title")}</CardTitle>
         <CardDescription>
-          Para conectar Claude (claude.ai o la app), ChatGPT o Claude Code sin pegar una llave, agrega este conector
-          y acepta en la pantalla que se abre. Cada app actúa con los permisos de quien la conectó y solo ve este
-          negocio.
+          {t("description")}
         </CardDescription>
         <div className="flex items-center gap-2 pt-1">
           <code className="min-w-0 flex-1 break-all rounded bg-subtle px-2 py-1.5 font-mono text-[12.5px]">
@@ -73,15 +71,15 @@ export function OAuthApps({ origen }: { origen: string }) {
               setCopiado(true);
             }}
           >
-            <Copy className="h-4 w-4" /> {copiado ? "Copiada" : "Copiar"}
+            <Copy className="h-4 w-4" /> {copiado ? t("copied") : t("copy")}
           </Button>
         </div>
       </CardHeader>
       <CardContent>
         {apps === null ? (
-          <p className="text-sm text-muted-foreground">Cargando…</p>
+          <p className="text-sm text-muted-foreground">{tc("loading")}</p>
         ) : apps.length === 0 ? (
-          <p className="text-sm text-text-2">Aún no hay apps conectadas.</p>
+          <p className="text-sm text-text-2">{t("empty")}</p>
         ) : (
           <ul className="divide-y rounded-md border">
             {apps.map((a) => (
@@ -92,14 +90,13 @@ export function OAuthApps({ origen }: { origen: string }) {
                     {a.clientName} <span className="font-mono text-xs font-normal text-text-3">{a.redirectHost}</span>
                   </p>
                   <p className="text-xs text-text-2">
-                    Conectada por {a.user.name || a.user.email} ({a.user.email}) el {fecha(a.createdAt)}
+                    {t("connectedBy", { who: a.user.name || a.user.email, email: a.user.email, date: fecha(a.createdAt) })}
                   </p>
                   <p className="text-xs text-text-3">
-                    {a.scopes.map((s) => TITULOS[s]).join(" · ")} — último uso: {fecha(a.lastUsedAt)} · {a.requestCount}{" "}
-                    peticiones
+                    {t("usageLine", { scopes: a.scopes.map((s) => t(SCOPE_KEY[s])).join(" · "), last: fecha(a.lastUsedAt), count: a.requestCount })}
                   </p>
                 </div>
-                <Button variant="ghost" size="icon" aria-label={`Desconectar ${a.clientName}`} onClick={() => void desconectar(a)}>
+                <Button variant="ghost" size="icon" aria-label={t("disconnect", { name: a.clientName })} onClick={() => void desconectar(a)}>
                   <Trash2 className="h-4 w-4" />
                 </Button>
               </li>

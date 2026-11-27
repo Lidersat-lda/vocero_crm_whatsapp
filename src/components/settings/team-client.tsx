@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { UserPlus } from "lucide-react";
 import { ContactAvatar } from "@/components/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -18,13 +19,10 @@ type Member = {
   createdAt: string;
 };
 
-function roleLabel(role: string): string {
-  if (role === "owner") return "Propietario";
-  if (role === "admin") return "Administrador";
-  return "Operador";
-}
-
 export function TeamClient() {
+  const t = useTranslations("settings.team");
+  const roleLabel = (role: string): string =>
+    role === "owner" ? t("roleOwner") : role === "admin" ? t("roleAdmin") : t("roleOperator");
   const [members, setMembers] = useState<Member[]>([]);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -70,7 +68,7 @@ export function TeamClient() {
       const data = (await res?.json().catch(() => null)) as {
         error?: { message?: string };
       } | null;
-      setError(data?.error?.message ?? "No se pudo crear la cuenta");
+      setError(data?.error?.message ?? t("createError"));
       return;
     }
     setCreated({ email, password: tempPassword });
@@ -100,16 +98,15 @@ export function TeamClient() {
     <div className="max-w-2xl space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle>Crear cuenta de equipo</CardTitle>
+          <CardTitle>{t("createTitle")}</CardTitle>
           <CardDescription>
-            Sin correos ni invitaciones: comparte tú mismo la contraseña
-            temporal con tu compañero (se muestra UNA sola vez).
+            {t("createDesc")}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="team-name">Nombre</Label>
+              <Label htmlFor="team-name">{t("name")}</Label>
               <Input
                 id="team-name"
                 value={name}
@@ -117,7 +114,7 @@ export function TeamClient() {
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="team-email">Correo</Label>
+              <Label htmlFor="team-email">{t("email")}</Label>
               <Input
                 id="team-email"
                 type="email"
@@ -127,39 +124,39 @@ export function TeamClient() {
             </div>
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="team-role">Rol</Label>
+            <Label htmlFor="team-role">{t("role")}</Label>
             <select
               id="team-role"
               value={role}
               onChange={(e) => setRole(e.target.value as AssignableRole)}
               className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
             >
-              <option value="operator">Operador — Bandeja, Pipeline, Contactos</option>
-              <option value="admin">Administrador — además Agente, Laboratorio, Resultados</option>
+              <option value="operator">{t("roleOptOperator")}</option>
+              <option value="admin">{t("roleOptAdmin")}</option>
             </select>
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="team-password">Contraseña temporal</Label>
+            <Label htmlFor="team-password">{t("tempPassword")}</Label>
             <div className="flex gap-2">
               <Input
                 id="team-password"
                 value={tempPassword}
                 onChange={(e) => setTempPassword(e.target.value)}
-                placeholder="mínimo 8 caracteres"
+                placeholder={t("passwordPlaceholder")}
               />
               <Button variant="outline" onClick={generatePassword}>
-                Generar
+                {t("generate")}
               </Button>
             </div>
           </div>
           {error && <p className="text-sm text-destructive">{error}</p>}
           {created && (
             <div className="rounded-md border border-success-soft bg-success-tint p-3 text-sm">
-              <p className="font-medium text-success-text">Cuenta creada ✓</p>
+              <p className="font-medium text-success-text">{t("createdTitle")}</p>
               <p className="mt-1 text-success-text opacity-90">
-                Comparte estos datos ahora (no se volverán a mostrar):
+                {t("createdShare")}
                 <br />
-                <code>{created.email}</code> · contraseña{" "}
+                <code>{created.email}</code> · {t("passwordWord")}{" "}
                 <code>{created.password}</code>
               </p>
             </div>
@@ -171,14 +168,14 @@ export function TeamClient() {
             onClick={() => void create()}
           >
             <UserPlus className="h-4 w-4" />
-            {saving ? "Creando…" : "Crear cuenta"}
+            {saving ? t("creating") : t("create")}
           </Button>
         </CardContent>
       </Card>
 
       <div className="space-y-2">
         <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-          Miembros
+          {t("members")}
         </p>
         {members.map((m) => {
           const isOwner = m.role === "owner";
@@ -202,8 +199,8 @@ export function TeamClient() {
                   onChange={(e) => void updateRole(m.id, e.target.value as AssignableRole)}
                   className="h-8 rounded-md border border-input bg-background px-2 text-xs shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-60"
                 >
-                  <option value="operator">Operador</option>
-                  <option value="admin">Administrador</option>
+                  <option value="operator">{t("roleOperator")}</option>
+                  <option value="admin">{t("roleAdmin")}</option>
                 </select>
               )}
             </div>
