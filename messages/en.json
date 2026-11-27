@@ -152,6 +152,97 @@
       "creating": "Creating…",
       "create": "Create account",
       "members": "Members"
+    },
+    "quickReplies": {
+      "title": "Quick replies",
+      "descBefore": "What you type thirty times a day. In the Inbox, type ",
+      "descMid1": " and the shortcut (for example ",
+      "descMid2": ") and pick the reply: it goes in the box and you review it before sending. ",
+      "descAfter": " is replaced with the customer's first name. Only within the 24h window: templates are for reopening it.",
+      "empty": "No quick replies yet.",
+      "editAria": "Edit /{atajo}",
+      "deleteAria": "Delete /{atajo}",
+      "newReply": "New reply",
+      "shortcut": "Shortcut",
+      "shortcutPlaceholder": "hours",
+      "shortcutHintBefore": "It's typed as ",
+      "shortcutHintAfter": ": letters, numbers, - or _, no spaces.",
+      "shortcutFallback": "shortcut",
+      "text": "Text",
+      "textPlaceholder": "We're open Monday to Saturday from 8:00 to 19:00.",
+      "saveError": "Couldn't save. Check the connection.",
+      "confirmDelete": "Delete the reply /{atajo}?"
+    },
+    "tiktok": {
+      "reconnectTitle": "The Zernio API key expired or was revoked.",
+      "reconnectBody": "TikTok sending is paused. Paste a new one below to reconnect.",
+      "connectedTitle": "Connected via Zernio",
+      "accountLine": "Account {ref} · key ending in ····{last4}",
+      "webhookSuffix": " · webhook signature active",
+      "badge": "TikTok active",
+      "rulesTitle": "Before connecting: what TikTok requires",
+      "rulesDesc": "These aren't this CRM's limits: TikTok sets them for direct messages of a business account.",
+      "rules": [
+        "The account must be TikTok Business, registered outside the European Union, Switzerland and the UK, with direct messages open.",
+        "You can't start a conversation: only reply to whoever wrote to you.",
+        "After the customer's last message you can send up to 10 messages, for 48 hours. To continue, the customer has to write again.",
+        "Each message is text, up to 6,000 characters. Images can't be sent from here yet."
+      ],
+      "connectTitle": "Connect TikTok",
+      "reconnectCardTitle": "Reconnect TikTok",
+      "connectDesc": "Your account's direct messages arrive in the same inbox as WhatsApp, with their channel badge. They come through Zernio, with your own Zernio account.",
+      "steps": [
+        "The account is linked in the Zernio panel (Accounts → Connect), not from here.",
+        "The API key is created in Zernio → Settings → API Keys and shown only once (starts with sk_)."
+      ],
+      "zernioWhat": "your TikTok account",
+      "webhookNote": "Vocero registers the webhook in your Zernio on connect, limited to your accounts. If messages stop arriving one day, check ",
+      "channelsStatus": "the channels status"
+    },
+    "zernio": {
+      "apiKey": "Zernio API key",
+      "findHint": "With that key Vocero finds {what} in Zernio: no need to copy any id.",
+      "accountIdLabel": "Account accountId in Zernio",
+      "accountsHere": "Accounts for this channel in that key:",
+      "connectName": "Connect {name}",
+      "testing": "Testing…",
+      "testConnect": "Test and connect",
+      "pasteManual": "Paste the accountId manually",
+      "connectError": "Couldn't connect. Try again.",
+      "connected": "Connected",
+      "webhookCreated": "Vocero registered its webhook in your Zernio, limited to your connected accounts.",
+      "webhookUpdated": "Your Zernio webhook was updated and limited to your connected accounts.",
+      "webhookError": "Couldn't register the webhook in Zernio.",
+      "viewChannels": "View the channels status"
+    },
+    "connector": {
+      "title": "Connect {label}",
+      "test": "Test",
+      "update": "Update",
+      "connect": "Connect",
+      "disconnect": "Disconnect",
+      "testOk": "Connection OK",
+      "connectError": "Couldn't connect with {label}. Check the credentials.",
+      "connected": "{label} connected",
+      "errorRejected": "{label} rejected the last credentials. Appointments are still scheduled, but without a link until you reconnect.",
+      "fieldAccountId": "Account ID",
+      "fieldClientId": "Client ID",
+      "fieldClientSecret": "Client Secret",
+      "fieldRefreshToken": "Refresh token",
+      "fieldCalendar": "Calendar",
+      "helpRefreshToken": "Obtained once by authorizing your own app.",
+      "helpCalendar": "Leave it as «primary» for your main calendar.",
+      "zoomTitle": "Create a Server-to-Server OAuth app in the Zoom Marketplace",
+      "zoomItems": [
+        "Copy the Account ID, Client ID and Client Secret from there.",
+        "Give it the four permissions: create, update and delete meeting, and read user (meeting:write, meeting:update, meeting:delete and user:read).",
+        "The read-user one is what the «Test» button uses: without it the connection fails even if the credentials are correct."
+      ],
+      "googleTitle": "Create a Google Cloud project with the Calendar API enabled",
+      "googleItems": [
+        "You need a Client ID, Client Secret and a refresh token with the calendar events permission (calendar.events).",
+        "IMPORTANT: publish your OAuth app «in production». If you leave it in test mode, Google revokes the permission after 7 days and appointments will stop creating their link without warning."
+      ]
     }
   },
   "inbox": {

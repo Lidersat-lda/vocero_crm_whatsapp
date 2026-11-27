@@ -152,6 +152,97 @@
       "creating": "A criar…",
       "create": "Criar conta",
       "members": "Membros"
+    },
+    "quickReplies": {
+      "title": "Respostas rápidas",
+      "descBefore": "O que escreves trinta vezes por dia. Na Caixa de entrada, escreve ",
+      "descMid1": " e o atalho (por exemplo ",
+      "descMid2": ") e escolhe a resposta: fica na caixa e revê-la antes de a enviar. ",
+      "descAfter": " é substituído pelo primeiro nome do cliente. Só dentro da janela de 24 h: para a reabrir existem os modelos.",
+      "empty": "Ainda não há respostas rápidas.",
+      "editAria": "Editar /{atajo}",
+      "deleteAria": "Apagar /{atajo}",
+      "newReply": "Nova resposta",
+      "shortcut": "Atalho",
+      "shortcutPlaceholder": "horario",
+      "shortcutHintBefore": "Escreve-se como ",
+      "shortcutHintAfter": ": letras, números, - ou _, sem espaços.",
+      "shortcutFallback": "atalho",
+      "text": "Texto",
+      "textPlaceholder": "Abrimos de segunda a sábado das 8:00 às 19:00.",
+      "saveError": "Não foi possível guardar. Verifica a ligação.",
+      "confirmDelete": "Apagar a resposta /{atajo}?"
+    },
+    "tiktok": {
+      "reconnectTitle": "A API key do Zernio expirou ou foi revogada.",
+      "reconnectBody": "Os envios por TikTok estão pausados. Cola uma nova abaixo para reconectar.",
+      "connectedTitle": "Ligado via Zernio",
+      "accountLine": "Conta {ref} · chave que termina em ····{last4}",
+      "webhookSuffix": " · assinatura do webhook ativa",
+      "badge": "TikTok ativo",
+      "rulesTitle": "Antes de ligar: o que o TikTok exige",
+      "rulesDesc": "Não são limites deste CRM: é o TikTok que os impõe às mensagens diretas de uma conta de negócio.",
+      "rules": [
+        "A conta tem de ser TikTok Business, registada fora da União Europeia, Suíça e Reino Unido, e com as mensagens diretas abertas.",
+        "Não podes iniciar uma conversa: só responder a quem te escreveu.",
+        "Após a última mensagem do cliente podes enviar até 10 mensagens, durante 48 horas. Para continuar, o cliente tem de voltar a escrever.",
+        "Cada mensagem é texto, até 6.000 caracteres. Ainda não se enviam imagens a partir daqui."
+      ],
+      "connectTitle": "Ligar TikTok",
+      "reconnectCardTitle": "Reconectar TikTok",
+      "connectDesc": "As mensagens diretas da tua conta entram na mesma caixa que o WhatsApp, com o seu distintivo de canal. Chegam pelo Zernio, com a tua própria conta Zernio.",
+      "steps": [
+        "A conta é associada no painel do Zernio (Accounts → Connect), não a partir daqui.",
+        "A API key cria-se em Zernio → Settings → API Keys e mostra-se uma só vez (começa com sk_)."
+      ],
+      "zernioWhat": "a tua conta de TikTok",
+      "webhookNote": "O webhook é registado pelo Vocero no teu Zernio ao ligar, limitado às tuas contas. Se um dia deixarem de chegar mensagens, verifica ",
+      "channelsStatus": "o estado dos canais"
+    },
+    "zernio": {
+      "apiKey": "API key do Zernio",
+      "findHint": "Com essa chave o Vocero encontra {what} no Zernio: não é preciso copiar nenhum id.",
+      "accountIdLabel": "accountId da conta no Zernio",
+      "accountsHere": "Contas deste canal nessa chave:",
+      "connectName": "Ligar {name}",
+      "testing": "A testar…",
+      "testConnect": "Testar e ligar",
+      "pasteManual": "Colar o accountId à mão",
+      "connectError": "Não foi possível ligar. Tenta de novo.",
+      "connected": "Ligado",
+      "webhookCreated": "O Vocero registou o seu webhook no teu Zernio, limitado às tuas contas ligadas.",
+      "webhookUpdated": "O webhook do teu Zernio ficou atualizado e limitado às tuas contas ligadas.",
+      "webhookError": "Não foi possível registar o webhook no Zernio.",
+      "viewChannels": "Ver o estado dos canais"
+    },
+    "connector": {
+      "title": "Ligar {label}",
+      "test": "Testar",
+      "update": "Atualizar",
+      "connect": "Ligar",
+      "disconnect": "Desligar",
+      "testOk": "Ligação correta",
+      "connectError": "Não foi possível ligar com {label}. Verifica as credenciais.",
+      "connected": "{label} ligado",
+      "errorRejected": "O {label} rejeitou as últimas credenciais. As marcações continuam a ser agendadas, mas sem link até voltares a ligar.",
+      "fieldAccountId": "Account ID",
+      "fieldClientId": "Client ID",
+      "fieldClientSecret": "Client Secret",
+      "fieldRefreshToken": "Refresh token",
+      "fieldCalendar": "Calendário",
+      "helpRefreshToken": "Obtém-se uma só vez autorizando a tua própria app.",
+      "helpCalendar": "Deixa em «primary» para o teu calendário principal.",
+      "zoomTitle": "Cria uma app Server-to-Server OAuth no Marketplace do Zoom",
+      "zoomItems": [
+        "Copia de lá o Account ID, o Client ID e o Client Secret.",
+        "Dá-lhe as quatro permissões: criar, atualizar e apagar reunião, e ler o utilizador (meeting:write, meeting:update, meeting:delete e user:read).",
+        "A de ler utilizador é a que o botão «Testar» usa: sem ela a ligação falha mesmo que as credenciais estejam corretas."
+      ],
+      "googleTitle": "Cria um projeto no Google Cloud com a API do Calendar ativada",
+      "googleItems": [
+        "Precisas de Client ID, Client Secret e um refresh token com a permissão de eventos de calendário (calendar.events).",
+        "IMPORTANTE: publica a tua app OAuth «em produção». Se a deixares em modo de teste, o Google revoga a permissão ao fim de 7 dias e as marcações deixarão de criar o seu link sem aviso."
+      ]
     }
   },
   "inbox": {

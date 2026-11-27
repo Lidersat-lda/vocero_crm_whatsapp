@@ -152,6 +152,97 @@
       "creating": "Creando…",
       "create": "Crear cuenta",
       "members": "Miembros"
+    },
+    "quickReplies": {
+      "title": "Respuestas rápidas",
+      "descBefore": "Lo que escribes treinta veces al día. En la Bandeja, escribe ",
+      "descMid1": " y el atajo (por ejemplo ",
+      "descMid2": ") y elige la respuesta: se pone en la caja y la revisas antes de mandarla. ",
+      "descAfter": " se cambia por el primer nombre del cliente. Solo dentro de la ventana de 24 h: para reabrirla están las plantillas.",
+      "empty": "Aún no hay respuestas rápidas.",
+      "editAria": "Editar /{atajo}",
+      "deleteAria": "Borrar /{atajo}",
+      "newReply": "Nueva respuesta",
+      "shortcut": "Atajo",
+      "shortcutPlaceholder": "horario",
+      "shortcutHintBefore": "Se escribe como ",
+      "shortcutHintAfter": ": letras, números, - o _, sin espacios.",
+      "shortcutFallback": "atajo",
+      "text": "Texto",
+      "textPlaceholder": "Abrimos de lunes a sábado de 8:00 a 19:00.",
+      "saveError": "No se pudo guardar. Revisa la conexión.",
+      "confirmDelete": "¿Borrar la respuesta /{atajo}?"
+    },
+    "tiktok": {
+      "reconnectTitle": "La API key de Zernio expiró o fue revocada.",
+      "reconnectBody": "Los envíos por TikTok están pausados. Pega una nueva abajo para reconectar.",
+      "connectedTitle": "Conectado por Zernio",
+      "accountLine": "Cuenta {ref} · llave que termina en ····{last4}",
+      "webhookSuffix": " · firma del webhook activa",
+      "badge": "TikTok activo",
+      "rulesTitle": "Antes de conectar: lo que TikTok exige",
+      "rulesDesc": "No son límites de este CRM: los pone TikTok a los mensajes directos de una cuenta de negocio.",
+      "rules": [
+        "La cuenta tiene que ser TikTok Business, registrada fuera de la Unión Europea, Suiza y Reino Unido, y con los mensajes directos abiertos.",
+        "Tú no puedes iniciar una conversación: solo contestar a quien te escribió.",
+        "Después del último mensaje del cliente puedes mandar hasta 10 mensajes, durante 48 horas. Para seguir, el cliente tiene que volver a escribir.",
+        "Cada mensaje es texto, de hasta 6,000 caracteres. Todavía no se envían imágenes desde aquí."
+      ],
+      "connectTitle": "Conectar TikTok",
+      "reconnectCardTitle": "Reconectar TikTok",
+      "connectDesc": "Los mensajes directos de tu cuenta entran a la misma bandeja que WhatsApp, con su distintivo de canal. Llegan por Zernio, con tu propia cuenta de Zernio.",
+      "steps": [
+        "La cuenta se vincula en el panel de Zernio (Accounts → Connect), no desde aquí.",
+        "La API key se crea en Zernio → Settings → API Keys y se muestra una sola vez (empieza con sk_)."
+      ],
+      "zernioWhat": "tu cuenta de TikTok",
+      "webhookNote": "El webhook lo da de alta Vocero en tu Zernio al conectar, limitado a tus cuentas. Si un día dejan de llegar mensajes, revisa ",
+      "channelsStatus": "el estado de los canales"
+    },
+    "zernio": {
+      "apiKey": "API key de Zernio",
+      "findHint": "Con esa llave Vocero encuentra {what} en Zernio: no hace falta copiar ningún id.",
+      "accountIdLabel": "accountId de la cuenta en Zernio",
+      "accountsHere": "Cuentas de este canal en esa llave:",
+      "connectName": "Conectar {name}",
+      "testing": "Probando…",
+      "testConnect": "Probar y conectar",
+      "pasteManual": "Pegar el accountId a mano",
+      "connectError": "No se pudo conectar. Intenta de nuevo.",
+      "connected": "Conectado",
+      "webhookCreated": "Vocero dio de alta su webhook en tu Zernio, limitado a tus cuentas conectadas.",
+      "webhookUpdated": "El webhook de tu Zernio quedó actualizado y limitado a tus cuentas conectadas.",
+      "webhookError": "No se pudo dar de alta el webhook en Zernio.",
+      "viewChannels": "Ver el estado de los canales"
+    },
+    "connector": {
+      "title": "Conectar {label}",
+      "test": "Probar",
+      "update": "Actualizar",
+      "connect": "Conectar",
+      "disconnect": "Desconectar",
+      "testOk": "Conexión correcta",
+      "connectError": "No se pudo conectar con {label}. Revisa las credenciales.",
+      "connected": "{label} conectado",
+      "errorRejected": "{label} rechazó las últimas credenciales. Las citas se siguen agendando, pero sin enlace hasta que vuelvas a conectar.",
+      "fieldAccountId": "Account ID",
+      "fieldClientId": "Client ID",
+      "fieldClientSecret": "Client Secret",
+      "fieldRefreshToken": "Refresh token",
+      "fieldCalendar": "Calendario",
+      "helpRefreshToken": "Se obtiene una sola vez autorizando tu propia app.",
+      "helpCalendar": "Déjalo en «primary» para tu calendario principal.",
+      "zoomTitle": "Crea una app Server-to-Server OAuth en el Marketplace de Zoom",
+      "zoomItems": [
+        "Copia de ahí el Account ID, el Client ID y el Client Secret.",
+        "Dale los cuatro permisos: crear, actualizar y borrar reunión, y leer el usuario (meeting:write, meeting:update, meeting:delete y user:read).",
+        "El de leer usuario es el que usa el botón «Probar»: sin él la conexión falla aunque las credenciales sean correctas."
+      ],
+      "googleTitle": "Crea un proyecto en Google Cloud con la API de Calendar activada",
+      "googleItems": [
+        "Necesitas Client ID, Client Secret y un refresh token con el permiso de eventos de calendario (calendar.events).",
+        "IMPORTANTE: publica tu app OAuth «en producción». Si la dejas en modo prueba, Google revoca el permiso a los 7 días y las citas dejarán de crear su enlace sin previo aviso."
+      ]
     }
   },
   "inbox": {
