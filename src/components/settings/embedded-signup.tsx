@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import Script from "next/script";
 import { CheckCircle2, KeyRound, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -51,6 +52,7 @@ export function EmbeddedSignup({
 }: {
   onConnected: (resultado: ResultadoEmbebido) => void;
 }) {
+  const t = useTranslations("settings.embedded");
   const [config, setConfig] = useState<Config | null>(null);
   const [oculto, setOculto] = useState(false);
   const [sdk, setSdk] = useState(false);
@@ -66,7 +68,7 @@ export function EmbeddedSignup({
   useEffect(() => {
     void (async () => {
       const res = await fetch(API, { cache: "no-store" }).catch(() => null);
-      if (!res) return setError("No pudimos comprobar si la conexión con Meta está disponible.");
+      if (!res) return setError(t("checkError"));
       if (res.status === 404) return setOculto(true);
       if (res.ok) setConfig((await res.json()) as Config);
     })();
@@ -74,7 +76,7 @@ export function EmbeddedSignup({
       activo.current = null;
       if (reloj.current) clearTimeout(reloj.current);
     };
-  }, []);
+  }, [t]);
 
   const fallar = useCallback((msg: string) => {
     activo.current = null;
@@ -104,7 +106,7 @@ export function EmbeddedSignup({
         | (ResultadoEmbebido & { error?: { message?: string } })
         | null;
       if (!res.ok || !data) {
-        return fallar(data?.error?.message ?? "No se pudo completar la conexión.");
+        return fallar(data?.error?.message ?? t("completeError"));
       }
       activo.current = null;
       setBusy(false);
@@ -114,32 +116,30 @@ export function EmbeddedSignup({
     } catch (e) {
       fallar(
         e instanceof Error && e.name === "TimeoutError"
-          ? "La confirmación tardó demasiado. Recarga la página para ver si quedó conectado antes de repetir."
-          : "Sin conexión con el servidor."
+          ? t("timeoutError")
+          : t("noServer")
       );
     }
-  }, [fallar]);
+  }, [fallar, t]);
 
   useEffect(() => {
     const recibir = (ev: MessageEvent) => {
       if (!activo.current || activo.current.enviando) return;
       const e = leerEventoDeAlta(ev.origin, ev.data);
       if (!e) return;
-      if (e.kind === "cancel") return fallar("La conexión se canceló en Meta. Puedes volver a intentarlo.");
+      if (e.kind === "cancel") return fallar(t("cancelled"));
       if (e.kind === "error") {
-        return fallar(`Meta reportó un error${e.message ? `: ${e.message}` : ""}. Puedes volver a intentarlo.`);
+        return fallar(`${t("metaErrorPrefix")}${e.message ? `: ${e.message}` : ""}${t("metaErrorSuffix")}`);
       }
       if (e.kind === "coexistence") {
-        return fallar(
-          "En Meta se eligió conectar la app de WhatsApp Business del teléfono (coexistencia), que esta versión no admite. No se guardó nada."
-        );
+        return fallar(t("coexistence"));
       }
       activo.current.evento = { wabaId: e.wabaId, phoneNumberId: e.phoneNumberId };
       void enviar();
     };
     window.addEventListener("message", recibir);
     return () => window.removeEventListener("message", recibir);
-  }, [enviar, fallar]);
+  }, [enviar, fallar, t]);
 
   function iniciarSdk() {
     const f = fb();
@@ -159,18 +159,18 @@ export function EmbeddedSignup({
     setError("");
     setExito(null);
     reloj.current = setTimeout(
-      () => fallar("Meta no terminó la conexión. Permite las ventanas emergentes y vuelve a intentarlo."),
+      () => fallar(t("popupTimeout")),
       10 * 60_000
     );
     try {
       f.login((r) => {
         if (activo.current !== p || p.enviando) return;
-        if (!r.authResponse?.code) return fallar("Meta no autorizó la conexión. Puedes volver a intentarlo.");
+        if (!r.authResponse?.code) return fallar(t("notAuthorized"));
         p.code = r.authResponse.code;
         void enviar();
       }, opcionesDeLogin(config.configId));
     } catch {
-      fallar("No se pudo abrir Meta. Permite las ventanas emergentes y vuelve a intentarlo.");
+      fallar(t("popupError"));
     }
   }
 
@@ -184,30 +184,29 @@ export function EmbeddedSignup({
           src="https://connect.facebook.net/es_LA/sdk.js"
           strategy="afterInteractive"
           onReady={iniciarSdk}
-          onError={() => setError("No se pudo cargar Meta. Revisa el bloqueador del navegador y recarga.")}
+          onError={() => setError(t("loadError"))}
         />
       )}
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <ShieldCheck className="h-5 w-5 text-primary" /> Conectar con Meta
+          <ShieldCheck className="h-5 w-5 text-primary" /> {t("title")}
         </CardTitle>
         <CardDescription>
-          La conexión oficial: autorizas tu cuenta en la ventana de Meta y el
-          CRM registra el número y el webhook sin copiar tokens.
+          {t("description")}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4 text-sm">
-        {!config && !error && <p className="text-muted-foreground">Comprobando disponibilidad…</p>}
+        {!config && !error && <p className="text-muted-foreground">{t("checking")}</p>}
         {config && !config.canManage && (
-          <p className="text-muted-foreground">Solo quien administra la cuenta puede conectar WhatsApp.</p>
+          <p className="text-muted-foreground">{t("onlyAdmin")}</p>
         )}
 
         {config?.canManage && (
           <>
             <div className="max-w-sm space-y-1.5">
               <Label htmlFor="embedded-pin">
-                PIN de verificación en dos pasos{" "}
-                <span className="font-normal text-muted-foreground">(opcional)</span>
+                {t("pinLabel")}
+                <span className="font-normal text-muted-foreground">{t("pinOptional")}</span>
               </Label>
               <Input
                 id="embedded-pin"
@@ -220,13 +219,12 @@ export function EmbeddedSignup({
                 onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))}
               />
               <p className="text-xs text-muted-foreground">
-                Solo si tu número ya tiene uno. Si lo dejas vacío, generamos
-                uno al registrar el número y te lo mostramos una vez.
+                {t("pinHint")}
               </p>
             </div>
 
             <Button disabled={!sdk || busy || !pinValido} onClick={lanzar}>
-              {busy ? "Completando la conexión…" : "Conectar con Meta"}
+              {busy ? t("completing") : t("connect")}
             </Button>
           </>
         )}
@@ -242,15 +240,13 @@ export function EmbeddedSignup({
             className="space-y-2 rounded-lg border border-success-soft bg-success-tint p-3 text-success-text"
           >
             <p className="flex items-start gap-2">
-              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" /> Conectado {exito.displayPhoneNumber}.
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" /> {t("connected", { phone: exito.displayPhoneNumber })}
             </p>
             {exito.generatedPin && (
               <p className="flex items-start gap-2">
                 <KeyRound className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>
-                  PIN de verificación en dos pasos del número:{" "}
-                  <b className="font-mono tracking-widest">{exito.generatedPin}</b>. Guárdalo en tu
-                  gestor de contraseñas: no lo volveremos a mostrar.
+                  {t.rich("generatedPin", { pin: exito.generatedPin, b: (chunks) => <b className="font-mono tracking-widest">{chunks}</b> })}
                 </span>
               </p>
             )}

@@ -569,6 +569,31 @@
       "compatStep2": "Copia su base URL (la raíz de la API, p. ej. <c>https://api.openai.com</c>).",
       "compatStep3": "Pega aquí la base URL, el modelo y la llave; «Probar conexión» confirma que todo encaja.",
       "envNote": "Si prefieres dejarlo en el entorno de la instancia (<c>OPENROUTER_API_TOKEN</c> y <c>OPENROUTER_MODEL</c>), sigue funcionando como respaldo mientras aquí no haya nada guardado."
+    },
+    "embedded": {
+      "checkError": "No pudimos comprobar si la conexión con Meta está disponible.",
+      "completeError": "No se pudo completar la conexión.",
+      "timeoutError": "La confirmación tardó demasiado. Recarga la página para ver si quedó conectado antes de repetir.",
+      "noServer": "Sin conexión con el servidor.",
+      "cancelled": "La conexión se canceló en Meta. Puedes volver a intentarlo.",
+      "metaErrorPrefix": "Meta reportó un error",
+      "metaErrorSuffix": ". Puedes volver a intentarlo.",
+      "coexistence": "En Meta se eligió conectar la app de WhatsApp Business del teléfono (coexistencia), que esta versión no admite. No se guardó nada.",
+      "loadError": "No se pudo cargar Meta. Revisa el bloqueador del navegador y recarga.",
+      "popupTimeout": "Meta no terminó la conexión. Permite las ventanas emergentes y vuelve a intentarlo.",
+      "notAuthorized": "Meta no autorizó la conexión. Puedes volver a intentarlo.",
+      "popupError": "No se pudo abrir Meta. Permite las ventanas emergentes y vuelve a intentarlo.",
+      "title": "Conectar con Meta",
+      "description": "La conexión oficial: autorizas tu cuenta en la ventana de Meta y el CRM registra el número y el webhook sin copiar tokens.",
+      "checking": "Comprobando disponibilidad…",
+      "onlyAdmin": "Solo quien administra la cuenta puede conectar WhatsApp.",
+      "pinLabel": "PIN de verificación en dos pasos ",
+      "pinOptional": "(opcional)",
+      "pinHint": "Solo si tu número ya tiene uno. Si lo dejas vacío, generamos uno al registrar el número y te lo mostramos una vez.",
+      "completing": "Completando la conexión…",
+      "connect": "Conectar con Meta",
+      "connected": "Conectado {phone}.",
+      "generatedPin": "PIN de verificación en dos pasos del número: <b>{pin}</b>. Guárdalo en tu gestor de contraseñas: no lo volveremos a mostrar."
     }
   },
   "inbox": {

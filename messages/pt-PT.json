@@ -569,6 +569,31 @@
       "compatStep2": "Copia a sua base URL (a raiz da API, p. ex. <c>https://api.openai.com</c>).",
       "compatStep3": "Cola aqui a base URL, o modelo e a chave; «Testar ligação» confirma que tudo encaixa.",
       "envNote": "Se preferires deixá-lo no ambiente da instância (<c>OPENROUTER_API_TOKEN</c> e <c>OPENROUTER_MODEL</c>), continua a funcionar como reserva enquanto aqui não houver nada guardado."
+    },
+    "embedded": {
+      "checkError": "Não conseguimos verificar se a ligação com a Meta está disponível.",
+      "completeError": "Não foi possível concluir a ligação.",
+      "timeoutError": "A confirmação demorou demasiado. Recarrega a página para ver se ficou ligado antes de repetir.",
+      "noServer": "Sem ligação ao servidor.",
+      "cancelled": "A ligação foi cancelada na Meta. Podes tentar de novo.",
+      "metaErrorPrefix": "A Meta reportou um erro",
+      "metaErrorSuffix": ". Podes tentar de novo.",
+      "coexistence": "Na Meta escolheu-se ligar a app WhatsApp Business do telefone (coexistência), que esta versão não suporta. Não foi guardado nada.",
+      "loadError": "Não foi possível carregar a Meta. Verifica o bloqueador do navegador e recarrega.",
+      "popupTimeout": "A Meta não terminou a ligação. Permite as janelas pop-up e tenta de novo.",
+      "notAuthorized": "A Meta não autorizou a ligação. Podes tentar de novo.",
+      "popupError": "Não foi possível abrir a Meta. Permite as janelas pop-up e tenta de novo.",
+      "title": "Ligar com a Meta",
+      "description": "A ligação oficial: autorizas a tua conta na janela da Meta e o CRM regista o número e o webhook sem copiar tokens.",
+      "checking": "A verificar disponibilidade…",
+      "onlyAdmin": "Só quem administra a conta pode ligar o WhatsApp.",
+      "pinLabel": "PIN de verificação em dois passos ",
+      "pinOptional": "(opcional)",
+      "pinHint": "Só se o teu número já tiver um. Se o deixares vazio, geramos um ao registar o número e mostramo-lo uma vez.",
+      "completing": "A concluir a ligação…",
+      "connect": "Ligar com a Meta",
+      "connected": "Ligado {phone}.",
+      "generatedPin": "PIN de verificação em dois passos do número: <b>{pin}</b>. Guarda-o no teu gestor de palavras-passe: não voltaremos a mostrá-lo."
     }
   },
   "inbox": {

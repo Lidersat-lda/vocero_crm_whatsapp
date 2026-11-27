@@ -569,6 +569,31 @@
       "compatStep2": "Copy its base URL (the API root, e.g. <c>https://api.openai.com</c>).",
       "compatStep3": "Paste the base URL, the model and the key here; «Test connection» confirms it all fits.",
       "envNote": "If you prefer to leave it in the instance's environment (<c>OPENROUTER_API_TOKEN</c> and <c>OPENROUTER_MODEL</c>), it keeps working as a fallback while nothing is saved here."
+    },
+    "embedded": {
+      "checkError": "We couldn't check whether the Meta connection is available.",
+      "completeError": "Couldn't complete the connection.",
+      "timeoutError": "The confirmation took too long. Reload the page to see if it got connected before retrying.",
+      "noServer": "No connection to the server.",
+      "cancelled": "The connection was cancelled on Meta. You can try again.",
+      "metaErrorPrefix": "Meta reported an error",
+      "metaErrorSuffix": ". You can try again.",
+      "coexistence": "On Meta, connecting the phone's WhatsApp Business app (coexistence) was chosen, which this version doesn't support. Nothing was saved.",
+      "loadError": "Couldn't load Meta. Check your browser blocker and reload.",
+      "popupTimeout": "Meta didn't finish the connection. Allow pop-ups and try again.",
+      "notAuthorized": "Meta didn't authorize the connection. You can try again.",
+      "popupError": "Couldn't open Meta. Allow pop-ups and try again.",
+      "title": "Connect with Meta",
+      "description": "The official connection: you authorize your account in the Meta window and the CRM registers the number and the webhook without copying tokens.",
+      "checking": "Checking availability…",
+      "onlyAdmin": "Only whoever manages the account can connect WhatsApp.",
+      "pinLabel": "Two-step verification PIN ",
+      "pinOptional": "(optional)",
+      "pinHint": "Only if your number already has one. If you leave it empty, we generate one when registering the number and show it to you once.",
+      "completing": "Completing the connection…",
+      "connect": "Connect with Meta",
+      "connected": "Connected {phone}.",
+      "generatedPin": "The number's two-step verification PIN: <b>{pin}</b>. Save it in your password manager: we won't show it again."
     }
   },
   "inbox": {
