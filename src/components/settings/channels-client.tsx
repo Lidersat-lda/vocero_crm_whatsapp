@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { CheckCircle2, Copy, RefreshCw } from "lucide-react";
 import { ChannelBadge } from "@/components/channel-badge";
@@ -55,21 +56,25 @@ const DOT: Record<Level, string> = {
   error: "bg-destructive",
 };
 
+type ChT = (key: string, values?: Record<string, string | number>) => string;
+
 /** «hace 5 min», «hace 3 h», «hace 2 días». */
-function hace(iso: string, now: number): string {
+function hace(iso: string, now: number, t: ChT): string {
   const min = Math.max(0, Math.round((now - Date.parse(iso)) / 60_000));
-  if (min < 1) return "hace un momento";
-  if (min < 60) return `hace ${min} min`;
+  if (min < 1) return t("agoMoment");
+  if (min < 60) return t("agoMin", { n: min });
   const h = Math.round(min / 60);
-  if (h < 48) return `hace ${h} h`;
-  return `hace ${Math.round(h / 24)} días`;
+  if (h < 48) return t("agoHours", { n: h });
+  return t("agoDays", { n: Math.round(h / 24) });
 }
 
 function fecha(iso: string): string {
-  return new Date(iso).toLocaleString("es-MX", { dateStyle: "medium", timeStyle: "short" });
+  return new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 }
 
 export function ChannelsClient() {
+  const t = useTranslations("settings.channels");
+  const tc = useTranslations("common");
   const [rows, setRows] = useState<Row[] | null>(null);
   const [canManage, setCanManage] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -131,16 +136,14 @@ export function ChannelsClient() {
     if (!res?.ok) {
       setNotice({
         ok: false,
-        text: data?.error?.message ?? "No se pudo dar de alta el webhook. Intenta de nuevo.",
+        text: data?.error?.message ?? t("repairError"),
       });
       return;
     }
-    const cuentas = data?.accounts === 1 ? "tu cuenta conectada" : `tus ${data?.accounts} cuentas conectadas`;
+    const cuentas = data?.accounts === 1 ? t("accountsOne") : t("accountsMany", { n: data?.accounts ?? 0 });
     setNotice({
       ok: true,
-      text: data?.created
-        ? `Webhook dado de alta en Zernio, limitado a ${cuentas}.`
-        : `Webhook actualizado en Zernio y limitado a ${cuentas}.`,
+      text: data?.created ? t("registeredTo", { cuentas }) : t("updatedTo", { cuentas }),
     });
     void refetch();
   }
@@ -148,7 +151,7 @@ export function ChannelsClient() {
   if (!rows) {
     return (
       <p className="text-sm text-muted-foreground">
-        {failed ? "No se pudo cargar el estado de los canales." : "Cargando…"}
+        {failed ? t("loadError") : tc("loading")}
       </p>
     );
   }
@@ -161,11 +164,9 @@ export function ChannelsClient() {
       <Card>
         <CardHeader className="flex-row items-start justify-between gap-4 space-y-0">
           <div className="space-y-1.5">
-            <CardTitle>Estado de los canales</CardTitle>
+            <CardTitle>{t("title")}</CardTitle>
             <CardDescription>
-              Los canales encendidos en esta instancia: si están conectados,
-              cuándo entró el último mensaje de un cliente y, si llegan por
-              Zernio, cómo están la cuenta y el webhook.
+              {t("description")}
             </CardDescription>
           </div>
           <Button
@@ -176,7 +177,7 @@ export function ChannelsClient() {
             className="shrink-0"
           >
             <RefreshCw className={cn("mr-1.5 h-3.5 w-3.5", loading && "animate-spin")} />
-            Actualizar
+            {t("refresh")}
           </Button>
         </CardHeader>
         <CardContent className="divide-y p-0">
@@ -190,48 +191,48 @@ export function ChannelsClient() {
                   href={SETTINGS_HREF[r.channel]}
                   className="ml-auto text-xs font-semibold text-brand-text underline-offset-2 hover:underline"
                 >
-                  {r.connected ? "Configurar" : "Conectar"}
+                  {r.connected ? t("configure") : t("connect")}
                 </Link>
               </div>
 
               {r.connected && (
                 <dl className="grid gap-x-6 gap-y-1.5 text-sm sm:grid-cols-[9.5rem_1fr]">
-                  <dt className="text-text-2">Cuenta</dt>
+                  <dt className="text-text-2">{t("account")}</dt>
                   <dd>
-                    {r.account ?? "Sin nombre"}
+                    {r.account ?? t("noName")}
                     {r.channel !== "whatsapp" && (
                       <span className="text-text-2">
                         {" "}
-                        · {r.source === "zernio" ? "por Zernio" : "app propia de Meta"}
+                        · {r.source === "zernio" ? t("viaZernio") : t("viaMeta")}
                       </span>
                     )}
                   </dd>
 
-                  <dt className="text-text-2">Último mensaje</dt>
+                  <dt className="text-text-2">{t("lastMessage")}</dt>
                   <dd>
                     {r.lastInboundAt ? (
                       <>
-                        {hace(r.lastInboundAt, now)}
+                        {hace(r.lastInboundAt, now, t)}
                         <span className="text-text-2"> · {fecha(r.lastInboundAt)}</span>
                       </>
                     ) : (
-                      <span className="text-text-2">Todavía no entra ninguno por este canal</span>
+                      <span className="text-text-2">{t("noneYet")}</span>
                     )}
                   </dd>
 
                   {r.health && (
                     <>
-                      <dt className="text-text-2">Cuenta en Zernio</dt>
+                      <dt className="text-text-2">{t("accountZernio")}</dt>
                       <dd>
                         <Salud health={r.health.account} />
                       </dd>
-                      <dt className="text-text-2">Webhook de Zernio</dt>
+                      <dt className="text-text-2">{t("webhookZernio")}</dt>
                       <dd>
                         <Salud health={r.health.webhook} />
                         {r.health.webhook.lastFiredAt && (
                           <span className="text-text-2">
                             {" "}
-                            · último aviso {hace(r.health.webhook.lastFiredAt, now)}
+                            · {t("lastFiredNote", { time: hace(r.health.webhook.lastFiredAt, now, t) })}
                           </span>
                         )}
                       </dd>
@@ -247,12 +248,9 @@ export function ChannelsClient() {
       {porZernio.length > 0 && (
         <Card>
           <CardHeader>
-            <CardTitle>Webhook de Zernio</CardTitle>
+            <CardTitle>{t("webhookTitle")}</CardTitle>
             <CardDescription>
-              Es el aviso con el que Zernio le entrega cada mensaje a esta
-              instancia. Vocero lo da de alta al conectar un canal, con el evento{" "}
-              <code>message.received</code> y limitado a tus cuentas conectadas.
-              Si se desactivó o quedó sin una cuenta, aquí se repara.
+              {t.rich("webhookDesc", { c: (chunks) => <code>{chunks}</code> })}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
@@ -263,14 +261,14 @@ export function ChannelsClient() {
                 onClick={() => void repair()}
               >
                 {repairing
-                  ? "Hablando con Zernio…"
+                  ? t("talkingZernio")
                   : webhookMal
-                    ? "Reparar el webhook en Zernio"
-                    : "Volver a dar de alta el webhook"}
+                    ? t("repairWebhook")
+                    : t("reRegister")}
               </Button>
             ) : (
               <p className="text-sm text-text-2">
-                Solo el propietario puede cambiar el webhook.
+                {t("onlyOwner")}
               </p>
             )}
             {notice && (
@@ -284,21 +282,18 @@ export function ChannelsClient() {
             {webhookUrl && (
               <details className="text-sm">
                 <summary className="cursor-pointer text-xs font-semibold text-text-2">
-                  Crearlo a mano en Zernio
+                  {t("createManual")}
                 </summary>
                 <div className="mt-3 space-y-2">
                   <p className="text-xs text-text-2">
-                    En Zernio → Webhooks, da de alta esta URL con el evento{" "}
-                    <code>message.received</code> y limítalo a tus cuentas. El
-                    secreto de firma lo lee Vocero de Zernio: no hay que
-                    copiarlo aquí.
+                    {t.rich("manualHint", { c: (chunks) => <code>{chunks}</code> })}
                   </p>
                   <div className="flex gap-2">
                     <Input readOnly value={webhookUrl} className="font-mono text-xs" />
                     <Button
                       variant="outline"
                       size="icon"
-                      aria-label="Copiar la URL"
+                      aria-label={t("copyUrl")}
                       onClick={() => void copy(webhookUrl)}
                     >
                       {copied ? <CheckCircle2 className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
@@ -319,14 +314,15 @@ export function ChannelsClient() {
  * de una cuenta que Zernio pide reconectar sería la pantalla mintiendo.
  */
 function Estado({ row }: { row: Row }) {
-  if (!row.connected) return <Badge variant="secondary">Sin conectar</Badge>;
+  const t = useTranslations("settings.channels");
+  if (!row.connected) return <Badge variant="secondary">{t("notConnected")}</Badge>;
   if (row.status === "reconnect_required") {
-    return <Badge variant="destructive">Hay que reconectar</Badge>;
+    return <Badge variant="destructive">{t("needReconnect")}</Badge>;
   }
   const niveles = row.health ? [row.health.account.level, row.health.webhook.level] : [];
-  if (niveles.includes("error")) return <Badge variant="destructive">Con problemas</Badge>;
-  if (niveles.includes("warn")) return <Badge variant="warning">Revisar</Badge>;
-  return <Badge variant="success">Conectado</Badge>;
+  if (niveles.includes("error")) return <Badge variant="destructive">{t("hasProblems")}</Badge>;
+  if (niveles.includes("warn")) return <Badge variant="warning">{t("review")}</Badge>;
+  return <Badge variant="success">{t("connected")}</Badge>;
 }
 
 function Salud({ health }: { health: Health }) {

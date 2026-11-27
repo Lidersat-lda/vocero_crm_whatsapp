@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -38,11 +39,11 @@ type ActivityRow = {
   error: string | null;
 };
 
-const STATUS_LABEL: Record<ActivityRow["status"], string> = {
-  sent: "Enviado",
-  failed: "Falló",
-  skipped: "Omitido",
-  pending: "En curso",
+const STATUS_KEY: Record<ActivityRow["status"], string> = {
+  sent: "statusSent",
+  failed: "statusFailed",
+  skipped: "statusSkipped",
+  pending: "statusPending",
 };
 
 const STATUS_VARIANT: Record<
@@ -55,13 +56,15 @@ const STATUS_VARIANT: Record<
   pending: "secondary",
 };
 
-/** Qué significa cada evento, en el idioma del negocio y no en el de Meta. */
-const EVENT_LABEL: Record<string, string> = {
-  QualifiedLead: "Lead calificado",
-  Purchase: "Venta",
+/** Clave i18n de cada evento, en el idioma del negocio y no en el de Meta. */
+const EVENT_KEY: Record<string, string> = {
+  QualifiedLead: "eventQualifiedLead",
+  Purchase: "eventPurchase",
 };
 
 export function AdsClient() {
+  const t = useTranslations("settings.ads");
+  const tc = useTranslations("common");
   const [capi, setCapi] = useState<Capi | null>(null);
   const [stages, setStages] = useState<Stage[]>([]);
   const [activity, setActivity] = useState<ActivityRow[] | null>(null);
@@ -118,7 +121,7 @@ export function AdsClient() {
       const body = (await res?.json().catch(() => null)) as
         | { error?: { message?: string } }
         | null;
-      setError(body?.error?.message ?? "No se pudo guardar");
+      setError(body?.error?.message ?? t("saveError"));
       return;
     }
     setToken("");
@@ -145,27 +148,24 @@ export function AdsClient() {
     <div className="max-w-3xl space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle>Conversiones de anuncios</CardTitle>
+          <CardTitle>{t("title")}</CardTitle>
           <CardDescription>
-            Meta sabe qué conversaciones empezaron desde un anuncio, pero no
-            cuáles sirvieron. Conecta tu dataset y el CRM le avisará cuándo un
-            lead se califica y cuándo se cierra la venta, para que optimice
-            hacia quien compra y no hacia quien solo escribe.
+            {t("description")}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           {capi ? (
             <p className="text-sm text-muted-foreground">
-              Conectado al dataset{" "}
+              {t("connectedPrefix")}
               <span className="font-medium text-foreground">
                 {capi.datasetId}
-              </span>{" "}
-              · token ····{capi.tokenLast4}
+              </span>
+              {t("connectedSuffix", { last4: capi.tokenLast4 })}
             </p>
           ) : null}
 
           <div className="space-y-1.5">
-            <Label htmlFor="capi-dataset">ID del dataset</Label>
+            <Label htmlFor="capi-dataset">{t("datasetId")}</Label>
             <Input
               id="capi-dataset"
               value={datasetId}
@@ -173,35 +173,33 @@ export function AdsClient() {
               placeholder="1708105527110154"
             />
             <p className="text-xs text-muted-foreground">
-              Administrador de eventos de Meta → tu conjunto de datos. Suele ser
-              el de tu propia cuenta de WhatsApp.
+              {t("datasetHint")}
             </p>
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="capi-token">Token (opcional)</Label>
+            <Label htmlFor="capi-token">{t("tokenOptional")}</Label>
             <Input
               id="capi-token"
               value={token}
               onChange={(e) => setToken(e.target.value)}
-              placeholder="Déjalo vacío para reusar el de WhatsApp"
+              placeholder={t("tokenPlaceholder")}
               autoComplete="off"
             />
             <p className="text-xs text-muted-foreground">
-              El token de tu conexión de WhatsApp ya suele poder publicar en el
-              dataset. Solo pega uno si Meta te dio otro distinto.
+              {t("tokenHint")}
             </p>
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="capi-stage">¿Qué etapa es un lead calificado?</Label>
+            <Label htmlFor="capi-stage">{t("qualifiedStage")}</Label>
             <select
               id="capi-stage"
               value={qualifiedStageId}
               onChange={(e) => setQualifiedStageId(e.target.value)}
               className="h-9 w-full rounded-md border border-input bg-card px-2 text-sm"
             >
-              <option value="">No reportar leads calificados</option>
+              <option value="">{t("noReport")}</option>
               {stages
                 .filter((s) => s.kind === "open")
                 .map((s) => (
@@ -211,7 +209,7 @@ export function AdsClient() {
                 ))}
             </select>
             <p className="text-xs text-muted-foreground">
-              La venta se reporta sola cuando el trato entra a tu etapa ganada.
+              {t("stageHint")}
             </p>
           </div>
 
@@ -221,16 +219,16 @@ export function AdsClient() {
             </p>
           ) : null}
           {saved ? (
-            <p className="text-sm text-success-text">Guardado.</p>
+            <p className="text-sm text-success-text">{t("saved")}</p>
           ) : null}
 
           <div className="flex gap-2">
             <Button onClick={save} disabled={saving || !datasetId.trim()}>
-              {saving ? "Guardando…" : "Guardar"}
+              {saving ? tc("saving") : tc("save")}
             </Button>
             {capi ? (
               <Button variant="outline" onClick={disconnect} disabled={saving}>
-                Desconectar
+                {t("disconnect")}
               </Button>
             ) : null}
           </div>
@@ -239,40 +237,41 @@ export function AdsClient() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Actividad reciente</CardTitle>
+          <CardTitle>{t("activityTitle")}</CardTitle>
           <CardDescription>
-            Lo último que se le reportó a Meta. Si algo no salió, aquí dice por
-            qué — es la forma de saber si esto funciona, sin salir del CRM.
+            {t("activityDesc")}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
           <Button variant="outline" onClick={() => void loadActivity()}>
-            Actualizar
+            {t("refresh")}
           </Button>
           {activity === null ? (
-            <p className="text-sm text-muted-foreground">Cargando…</p>
+            <p className="text-sm text-muted-foreground">{tc("loading")}</p>
           ) : activity.length === 0 ? (
             <p className="text-sm text-muted-foreground">
-              Todavía no hay conversiones. Aparecerán cuando un lead que llegó
-              por un anuncio avance de etapa.
+              {t("noActivity")}
             </p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead className="kicker text-left">
                   <tr>
-                    <th className="py-2 pr-3 font-medium">Evento</th>
-                    <th className="py-2 pr-3 font-medium">Contacto</th>
-                    <th className="py-2 pr-3 font-medium">Estado</th>
-                    <th className="py-2 pr-3 font-medium">Cuándo</th>
-                    <th className="py-2 font-medium">Detalle</th>
+                    <th className="py-2 pr-3 font-medium">{t("colEvent")}</th>
+                    <th className="py-2 pr-3 font-medium">{t("colContact")}</th>
+                    <th className="py-2 pr-3 font-medium">{t("colStatus")}</th>
+                    <th className="py-2 pr-3 font-medium">{t("colWhen")}</th>
+                    <th className="py-2 font-medium">{t("colDetail")}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {activity.map((row) => (
                     <tr key={row.id} className="border-t align-top">
                       <td className="py-2 pr-3">
-                        {EVENT_LABEL[row.eventName] ?? row.eventName}
+                        {(() => {
+                          const k = EVENT_KEY[row.eventName];
+                          return k ? t(k) : row.eventName;
+                        })()}
                         {row.adHeadline ? (
                           <span className="block text-xs text-muted-foreground">
                             {row.adHeadline}
@@ -282,7 +281,7 @@ export function AdsClient() {
                       <td className="py-2 pr-3">{row.contactName ?? "—"}</td>
                       <td className="py-2 pr-3">
                         <Badge variant={STATUS_VARIANT[row.status]}>
-                          {STATUS_LABEL[row.status]}
+                          {t(STATUS_KEY[row.status])}
                         </Badge>
                       </td>
                       <td className="py-2 pr-3 whitespace-nowrap text-muted-foreground">
