@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import type { RateDto } from "@/lib/analytics";
 
@@ -37,6 +38,7 @@ export function Section({
   children: ReactNode;
   id?: string;
 }) {
+  const t = useTranslations("results.section");
   return (
     <section
       id={id}
@@ -59,10 +61,10 @@ export function Section({
         {error ? (
           <p className="py-6 text-center text-sm text-danger-text">{error}</p>
         ) : !hasData ? (
-          <p className="py-6 text-center text-sm text-text-3">Calculando…</p>
+          <p className="py-6 text-center text-sm text-text-3">{t("calculating")}</p>
         ) : empty ? (
           <p className="py-6 text-center text-sm text-text-3">
-            {emptyText ?? "No hay datos en este periodo."}
+            {emptyText ?? t("noData")}
           </p>
         ) : (
           children
@@ -78,15 +80,16 @@ export function Section({
  */
 export function Rate({
   rate,
-  unit = "casos",
+  unit,
   className,
 }: {
   rate: RateDto;
   unit?: string;
   className?: string;
 }) {
+  const t = useTranslations("results.section");
   if (rate.value === null) {
-    return <span className={cn("text-text-3", className)}>sin datos</span>;
+    return <span className={cn("text-text-3", className)}>{t("rateNoData")}</span>;
   }
   return (
     <span className={cn("inline-flex flex-wrap items-baseline gap-x-1.5", className)}>
@@ -94,8 +97,8 @@ export function Rate({
         {rate.value}%
       </span>
       <span className="text-xs text-text-3">
-        de {rate.sample} {unit}
-        {!rate.reliable && " · muestra chica"}
+        {t("rateSample", { sample: rate.sample, unit: unit ?? t("unitCases") })}
+        {!rate.reliable && t("rateSmall")}
       </span>
     </span>
   );

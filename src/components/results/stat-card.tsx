@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowDownRight, ArrowRight, ArrowUpRight } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { delta, type Comparable, type RateDto } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 
@@ -34,6 +35,7 @@ export function StatCard({
   hint?: string;
   inverted?: boolean;
 }) {
+  const t = useTranslations("results.statCard");
   const d = compare ? delta(compare) : null;
   const mejor = d === null || d === 0 ? null : inverted ? d < 0 : d > 0;
   const Icon = d === null || d === 0 ? ArrowRight : d > 0 ? ArrowUpRight : ArrowDownRight;
@@ -50,12 +52,9 @@ export function StatCard({
         >
           <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden />
           {d === null ? (
-            <span>sin base previa ({compare.previous})</span>
+            <span>{t("noBase", { previous: compare.previous })}</span>
           ) : (
-            <span>
-              {d > 0 ? "+" : ""}
-              {d}% vs. {compare.previous} antes
-            </span>
+            <span>{t("vsBefore", { delta: `${d > 0 ? "+" : ""}${d}`, previous: compare.previous })}</span>
           )}
         </p>
       )}
@@ -74,6 +73,7 @@ export function RateCard({
   rate: RateDto;
   unit: string;
 }) {
+  const t = useTranslations("results.statCard");
   return (
     <Tile label={label}>
       <p className="mt-0.5 text-xl font-semibold">
@@ -81,11 +81,11 @@ export function RateCard({
       </p>
       <p className="mt-1 text-xs">
         {rate.value === null ? (
-          <span className="text-text-3">sin casos en el periodo</span>
+          <span className="text-text-3">{t("rateNoCases")}</span>
         ) : (
           <span className="text-text-3">
-            de {rate.sample} {unit}
-            {!rate.reliable && " · muestra chica"}
+            {t("rateSample", { sample: rate.sample, unit })}
+            {!rate.reliable && t("rateSmall")}
           </span>
         )}
       </p>

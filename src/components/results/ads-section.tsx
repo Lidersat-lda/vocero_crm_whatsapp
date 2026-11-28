@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { useTranslations } from "next-intl";
 import type { AdRowDto, AdsBlockDto, RateDto } from "@/lib/analytics";
 import { etiquetaDeOrigen, titularDeOrigen } from "@/lib/anuncios";
 import { cn } from "@/lib/utils";
@@ -30,36 +31,37 @@ export function AdsSection({
   loading: boolean;
   error: string | null;
 }) {
+  const t = useTranslations("results.ads");
   return (
     <Section
       id="origen"
-      title="Origen y anuncios"
-      hint="Por dónde llegan las conversaciones y qué anuncio trae gente que compra."
+      title={t("title")}
+      hint={t("hint")}
       loading={loading}
       error={error}
       hasData={!!data}
       empty={!!data?.empty}
-      emptyText="No empezó ninguna conversación en este periodo."
+      emptyText={t("empty")}
     >
       {data && (
         <div className="space-y-6">
           <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:max-w-xl">
             <StatCard
-              label="Conversaciones nuevas"
+              label={t("statNew")}
               value={String(data.conversations.current)}
               compare={data.conversations}
             />
             <RateCard
-              label="Llegaron por un anuncio"
+              label={t("rateAdShare")}
               rate={data.adShare}
-              unit="conversaciones"
+              unit={t("unitConversations")}
             />
           </div>
 
           <div>
-            <Subhead>Por origen</Subhead>
+            <Subhead>{t("bySource")}</Subhead>
             <Filas
-              primera="Origen"
+              primera={t("colSource")}
               filas={data.sources.map((s) => ({
                 key: s.value,
                 titulo: <span className="font-medium">{s.label}</span>,
@@ -69,14 +71,12 @@ export function AdsSection({
           </div>
 
           <div>
-            <Subhead>Por anuncio</Subhead>
+            <Subhead>{t("byAd")}</Subhead>
             {data.ads.length === 0 ? (
-              <p className="text-sm text-text-3">
-                Ninguna conversación de este periodo llegó por un anuncio de Click a WhatsApp.
-              </p>
+              <p className="text-sm text-text-3">{t("noAds")}</p>
             ) : (
               <Filas
-                primera="Anuncio"
+                primera={t("colAd")}
                 filas={data.ads.map((a) => ({
                   key: a.key,
                   titulo: <Anuncio anuncio={a} />,
@@ -88,15 +88,8 @@ export function AdsSection({
           </div>
 
           <div className="space-y-1 text-[11px] text-text-3">
-            <p>
-              «Ventas» son los prospectos del periodo que hoy están en Ganado; «Cierre» es
-              ventas entre prospectos, atenuado con menos de 10 (muestra chica).
-            </p>
-            <p>
-              El origen es el que capturaste en el contacto; si no hay, se deduce «Anuncio»
-              cuando Meta dijo de qué anuncio llegó. Aquí solo se cuenta: el costo por
-              prospecto y el retorno necesitarían el gasto de cada anuncio.
-            </p>
+            <p>{t("note1")}</p>
+            <p>{t("note2")}</p>
           </div>
         </div>
       )}
@@ -108,6 +101,7 @@ type Fila = { key: string; titulo: ReactNode; conteos: Conteos; sourceId?: strin
 
 /** La misma lista como tabla (desde `sm`) o como tarjetas (teléfono). */
 function Filas({ primera, filas }: { primera: string; filas: Fila[] }) {
+  const t = useTranslations("results.ads");
   return (
     <>
       <ul className="divide-y border-y text-sm sm:hidden">
@@ -115,16 +109,18 @@ function Filas({ primera, filas }: { primera: string; filas: Fila[] }) {
           <li key={f.key} className="py-2.5" data-anuncio={f.sourceId ?? undefined}>
             {f.titulo}
             <dl className="mt-2 grid grid-cols-4 gap-2 text-center">
-              <Dato etiqueta="conversaciones" valor={f.conteos.conversations} />
-              <Dato etiqueta="prospectos" valor={f.conteos.leads} />
-              <Dato etiqueta="ventas" valor={f.conteos.won} />
+              <Dato etiqueta={t("lblConversations")} valor={f.conteos.conversations} />
+              <Dato etiqueta={t("lblProspects")} valor={f.conteos.leads} />
+              <Dato etiqueta={t("lblSales")} valor={f.conteos.won} />
               <div className="min-w-0">
-                <dt className="sr-only">Cierre</dt>
+                <dt className="sr-only">{t("colClose")}</dt>
                 <dd className="text-sm font-semibold">
                   <TasaCorta rate={f.conteos.winRate} conDenominador={false} />
                 </dd>
                 <dd className="truncate text-[11px] text-text-3">
-                  {f.conteos.winRate.value === null ? "cierre" : `cierre de ${f.conteos.winRate.sample}`}
+                  {f.conteos.winRate.value === null
+                    ? t("closeLabel")
+                    : t("closeOf", { sample: f.conteos.winRate.sample })}
                 </dd>
               </div>
             </dl>
@@ -139,10 +135,10 @@ function Filas({ primera, filas }: { primera: string; filas: Fila[] }) {
               <th scope="col" className="py-1.5 pr-2 text-left font-medium">
                 {primera}
               </th>
-              <Num>Conversaciones</Num>
-              <Num>Prospectos</Num>
-              <Num>Ventas</Num>
-              <Num>Cierre</Num>
+              <Num>{t("colConversations")}</Num>
+              <Num>{t("colProspects")}</Num>
+              <Num>{t("colSales")}</Num>
+              <Num>{t("colClose")}</Num>
             </tr>
           </thead>
           <tbody>
@@ -165,10 +161,11 @@ function Filas({ primera, filas }: { primera: string; filas: Fila[] }) {
 }
 
 function Anuncio({ anuncio: a }: { anuncio: AdRowDto }) {
+  const t = useTranslations("results.ads");
   const titular = titularDeOrigen(a.headline, a.sourceType);
   return (
     <div className="flex min-w-0 items-center gap-2.5">
-      <MiniaturaDeAnuncio imageAssetId={a.imageAssetId} alt={`Creativo: ${titular}`} />
+      <MiniaturaDeAnuncio imageAssetId={a.imageAssetId} alt={t("creativeAlt", { title: titular })} />
       <div className="min-w-0">
         <p className="truncate font-medium sm:max-w-[20rem]" title={titular}>
           {titular}
@@ -211,14 +208,20 @@ function Cell({ children }: { children: ReactNode }) {
  * chica (la nota al pie lo explica) para no ensanchar la columna.
  */
 function TasaCorta({ rate, conDenominador = true }: { rate: RateDto; conDenominador?: boolean }) {
+  const t = useTranslations("results.ads");
   if (rate.value === null) return <span className="text-text-3">—</span>;
   return (
     <span
       className={cn(!rate.reliable && "text-text-3")}
-      title={`${rate.value}% de ${rate.sample} prospectos${rate.reliable ? "" : " · muestra chica"}`}
+      title={
+        t("winTitle", { value: rate.value, sample: rate.sample }) +
+        (rate.reliable ? "" : t("smallSampleSuffix"))
+      }
     >
       {rate.value}%
-      {conDenominador && <span className="ml-1 text-[11px] text-text-3">de {rate.sample}</span>}
+      {conDenominador && (
+        <span className="ml-1 text-[11px] text-text-3">{t("ofSample", { sample: rate.sample })}</span>
+      )}
     </span>
   );
 }

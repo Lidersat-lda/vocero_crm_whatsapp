@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
 export type TimePoint = {
@@ -26,7 +27,7 @@ export function TimeBars({
   points,
   format,
   unit,
-  emptyText = "Sin movimientos en el periodo.",
+  emptyText,
 }: {
   title: string;
   points: TimePoint[];
@@ -35,6 +36,8 @@ export function TimeBars({
   unit: string;
   emptyText?: string;
 }) {
+  const t = useTranslations("results.timeBars");
+  const meses = t.raw("months") as string[];
   const [activo, setActivo] = useState<number | null>(null);
   const max = Math.max(0, ...points.map((p) => p.value));
   const tope = escalaLimpia(max);
@@ -47,13 +50,13 @@ export function TimeBars({
       <figcaption className="mb-2 flex items-baseline justify-between gap-2">
         <span className="text-[13px] font-semibold text-text-2">{title}</span>
         <span className="text-xs text-text-3">
-          {format(total)} en el periodo
+          {t("totalInPeriod", { total: format(total) })}
         </span>
       </figcaption>
 
       {max === 0 ? (
         <p className="flex h-36 items-center justify-center rounded-md border border-dashed text-sm text-text-3">
-          {emptyText}
+          {emptyText ?? t("emptyDefault")}
         </p>
       ) : (
         <>
@@ -97,6 +100,7 @@ export function TimeBars({
                 n={n}
                 bottomPct={(points[activo].value / tope) * 100}
                 format={format}
+                meses={meses}
               />
             )}
           </div>
@@ -109,7 +113,7 @@ export function TimeBars({
                   className="absolute top-0 whitespace-nowrap"
                   style={anclaje(i, n)}
                 >
-                  {etiqueta(p.bucket)}
+                  {etiqueta(p.bucket, meses)}
                 </span>
               ) : null
             )}
@@ -119,14 +123,14 @@ export function TimeBars({
             <caption>{title}</caption>
             <thead>
               <tr>
-                <th scope="col">Fecha</th>
+                <th scope="col">{t("colDate")}</th>
                 <th scope="col">{unit}</th>
               </tr>
             </thead>
             <tbody>
               {points.map((p) => (
                 <tr key={p.bucket}>
-                  <td>{etiqueta(p.bucket)}</td>
+                  <td>{etiqueta(p.bucket, meses)}</td>
                   <td>
                     {format(p.value)}
                     {p.detail ? ` · ${p.detail}` : ""}
@@ -147,12 +151,14 @@ function Tooltip({
   n,
   bottomPct,
   format,
+  meses,
 }: {
   point: TimePoint;
   index: number;
   n: number;
   bottomPct: number;
   format: (v: number) => string;
+  meses: string[];
 }) {
   return (
     <div
@@ -161,7 +167,7 @@ function Tooltip({
     >
       <strong className="font-semibold text-foreground">{format(point.value)}</strong>
       {point.detail && <span className="text-text-2"> · {point.detail}</span>}
-      <span className="text-text-3"> · {etiqueta(point.bucket)}</span>
+      <span className="text-text-3"> · {etiqueta(point.bucket, meses)}</span>
     </div>
   );
 }
@@ -191,12 +197,10 @@ export function escalaLimpia(max: number): number {
   return 10 * potencia;
 }
 
-const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
-
 /** `2026-08-13` → `13 ago` · `2026-08` → `ago 26`. */
-export function etiqueta(bucket: string): string {
+export function etiqueta(bucket: string, meses: string[]): string {
   const partes = bucket.split("-");
-  const mes = MESES[Number(partes[1]) - 1] ?? "";
+  const mes = meses[Number(partes[1]) - 1] ?? "";
   if (partes.length === 2) return `${mes} ${partes[0]!.slice(2)}`;
   return `${Number(partes[2])} ${mes}`;
 }
