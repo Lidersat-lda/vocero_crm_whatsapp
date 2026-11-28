@@ -496,7 +496,12 @@ export function MessageThread({
           conversations={conversations}
           onClose={() => setForwarding(null)}
           onSent={(name) => {
-            setNotice(t("forwardedTo", { hecho: nombreReenvio(forwarding).hecho, name }));
+            setNotice(
+              t("forwardedTo", {
+                hecho: t("forwardDoneKind", { kind: nombreReenvio(forwarding).kind }),
+                name,
+              })
+            );
             setForwarding(null);
             onForwarded?.();
           }}

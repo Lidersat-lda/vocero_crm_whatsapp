@@ -5,7 +5,7 @@ import { getAuth } from "@/lib/auth";
 import { getSessionOrNull } from "@/lib/auth/session";
 import { rolPuede } from "@/server/api-v1/acceso";
 import { destinoVisible, validarAutorizacion } from "@/server/oauth/autorizar";
-import { OAUTH_SCOPES, PERMISOS_OAUTH } from "@/server/oauth/nucleo";
+import { OAUTH_SCOPES } from "@/server/oauth/nucleo";
 import { negocioOAuth } from "@/server/oauth/puerta";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -116,9 +116,9 @@ export default async function AutorizarPage({ searchParams }: Props) {
                   {/* Un checkbox deshabilitado no viaja: leer va siempre. */}
                   {s === "read" && <input type="hidden" name="permiso" value="read" />}
                   <span>
-                    <span className="font-semibold">{PERMISOS_OAUTH[s].titulo}</span>
+                    <span className="font-semibold">{t(`perm.${s}.title`)}</span>
                     <span className="block text-xs text-text-3">
-                      {puede ? PERMISOS_OAUTH[s].detalle : t("cannotGrant")}
+                      {puede ? t(`perm.${s}.detail`) : t("cannotGrant")}
                     </span>
                   </span>
                 </label>

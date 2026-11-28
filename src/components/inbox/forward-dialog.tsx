@@ -33,7 +33,8 @@ export function ForwardDialog({
   const [query, setQuery] = useState("");
   const [targetId, setTargetId] = useState("");
   const [caption, setCaption] = useState(message.media?.caption ?? "");
-  const { titulo } = nombreReenvio(message);
+  const { kind } = nombreReenvio(message);
+  const titulo = t("titleByKind", { kind });
   const conPie = llevaPie(message);
   const adjunto = claseReenvio(message) === "adjunto";
   const [sending, setSending] = useState(false);

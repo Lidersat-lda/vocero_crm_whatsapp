@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import {
-  PROBLEM_LABELS,
   readImportFile,
   type ImportProblem,
   type ImportRow,
@@ -158,7 +157,7 @@ export function ImportContactsDialog({
                       {preview.problems.map((p) => (
                         <li key={p.line}>
                           {t("problemRow", { line: p.line })}
-                          {p.name ? ` (${p.name})` : ""}: {PROBLEM_LABELS[p.reason]}
+                          {p.name ? ` (${p.name})` : ""}: {t(`problems.${p.reason}`)}
                         </li>
                       ))}
                     </ul>

@@ -98,7 +98,7 @@ export function AgentClient() {
   }
 
   async function cargarPreset() {
-    const ok = window.confirm(t("presetConfirm", { rol: ROLES.calificador.etiqueta }));
+    const ok = window.confirm(t("presetConfirm", { rol: t("roleLabel.calificador") }));
     if (!ok) return;
     await fetch("/api/agent/profile/preset", {
       method: "POST",
@@ -255,12 +255,12 @@ function RolSection({
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
             <CardTitle>
-              {t("roleTitle", { role: rol.etiqueta })}
+              {t("roleTitle", { role: t(`roleLabel.${rol.clave}`) })}
             </CardTitle>
-            <CardDescription>{rol.descripcion}</CardDescription>
+            <CardDescription>{t(`roleDesc.${rol.clave}`)}</CardDescription>
           </div>
           <Button variant="outline" size="sm" onClick={onPreset}>
-            {t("loadRole", { role: rol.etiqueta })}
+            {t("loadRole", { role: t(`roleLabel.${rol.clave}`) })}
           </Button>
         </div>
       </CardHeader>
@@ -269,13 +269,13 @@ function RolSection({
           {visibles.map((h) => (
             <li key={h.clave} className="flex items-start justify-between gap-3 rounded-md border p-3">
               <div>
-                <p className="text-sm font-medium">{h.etiqueta}</p>
-                <p className="text-xs text-muted-foreground">{h.descripcion}</p>
+                <p className="text-sm font-medium">{t(`toolLabel.${h.clave}`)}</p>
+                <p className="text-xs text-muted-foreground">{t(`toolDesc.${h.clave}`)}</p>
               </div>
               <Switch
                 checked={h.fija ? true : encendida(h.clave)}
                 disabled={h.fija === true}
-                label={h.etiqueta}
+                label={t(`toolLabel.${h.clave}`)}
                 onCheckedChange={(on) => cambiar(h.clave, on)}
               />
             </li>

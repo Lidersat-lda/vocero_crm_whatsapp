@@ -1,11 +1,13 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { NextIntlClientProvider } from "next-intl";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { schema } from "@/lib/db";
 import { rate, type BotBlockDto } from "@/lib/analytics";
 import { resolvePeriod } from "@/server/analytics/period";
 import { botBlock } from "@/server/analytics/bot";
 import { BotSection } from "@/components/results/bot-section";
+import mensajes from "../../messages/es.json";
 
 /**
  * 019 — Con la bandera AGENDA apagada no hay citas en Resultados (spec 019,
@@ -89,7 +91,11 @@ describe("la sección del agente y la bandera AGENDA", () => {
   };
   const pintar = (agenda: boolean, data: BotBlockDto) =>
     renderToStaticMarkup(
-      createElement(BotSection, { data, loading: false, error: null, agenda })
+      createElement(
+        NextIntlClientProvider,
+        { locale: "es", messages: mensajes },
+        createElement(BotSection, { data, loading: false, error: null, agenda })
+      )
     );
 
   it("apagada no habla de citas, aunque llegaran datos", () => {

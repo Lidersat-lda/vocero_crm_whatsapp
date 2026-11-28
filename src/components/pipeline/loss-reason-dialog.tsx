@@ -57,7 +57,7 @@ export function LossReasonDialog({
                   : "w-full rounded-md border px-3 py-2 text-left text-sm hover:bg-subtle"
               }
             >
-              {LOSS_REASON_LABEL[r]}
+              {t(`reason.${r}`)}
             </button>
           ))}
         </div>

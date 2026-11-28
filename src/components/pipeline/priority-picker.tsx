@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import type { PriorityValue } from "@/lib/types";
-import { PRIORITY_LABELS, PRIORITY_VALUES } from "@/server/leads/priority";
+import { PRIORITY_VALUES } from "@/server/leads/priority";
 
 const TONO: Record<PriorityValue, string> = {
   alta: "border-danger-soft bg-danger-tint text-danger-text",
@@ -13,6 +13,7 @@ const TONO: Record<PriorityValue, string> = {
 
 /** Etiqueta de prioridad. Solo se pinta cuando alguien la fijó. */
 export function PriorityBadge({ value }: { value: PriorityValue }) {
+  const t = useTranslations("pipeline.priorityPicker");
   return (
     <span
       className={cn(
@@ -20,7 +21,7 @@ export function PriorityBadge({ value }: { value: PriorityValue }) {
         TONO[value]
       )}
     >
-      {PRIORITY_LABELS[value]}
+      {t(value)}
     </span>
   );
 }
@@ -50,7 +51,7 @@ export function PriorityPicker({
             value === p ? TONO[p] : "text-text-2 hover:bg-accent"
           )}
         >
-          {PRIORITY_LABELS[p]}
+          {t(p)}
         </button>
       ))}
       <button

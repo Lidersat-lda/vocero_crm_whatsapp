@@ -26,23 +26,27 @@ export function claseReenvio(m: {
   return m.text && m.text.trim() ? "texto" : null;
 }
 
-/** Cómo se nombra lo que se reenvía: «Reenviar imagen», «Imagen reenviada…». */
+export type ClaseAdjuntoReenvio = "image" | "video" | "audio" | "document" | "message";
+
+/**
+ * Qué clase de cosa se reenvía, como clave estable para rotular en pantalla
+ * («Reenviar imagen», «Imagen reenviada…»). El texto se traduce en la UI.
+ */
 export function nombreReenvio(m: { media: { kind: string } | null }): {
-  titulo: string;
-  hecho: string;
+  kind: ClaseAdjuntoReenvio;
 } {
   switch (m.media?.kind) {
     case "image":
     case "sticker":
-      return { titulo: "Reenviar imagen", hecho: "Imagen reenviada" };
+      return { kind: "image" };
     case "video":
-      return { titulo: "Reenviar video", hecho: "Video reenviado" };
+      return { kind: "video" };
     case "audio":
-      return { titulo: "Reenviar audio", hecho: "Audio reenviado" };
+      return { kind: "audio" };
     case "document":
-      return { titulo: "Reenviar documento", hecho: "Documento reenviado" };
+      return { kind: "document" };
     default:
-      return { titulo: "Reenviar mensaje", hecho: "Mensaje reenviado" };
+      return { kind: "message" };
   }
 }
 

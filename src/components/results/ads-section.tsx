@@ -3,7 +3,6 @@
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import type { AdRowDto, AdsBlockDto, RateDto } from "@/lib/analytics";
-import { etiquetaDeOrigen, titularDeOrigen } from "@/lib/anuncios";
 import { cn } from "@/lib/utils";
 import { MiniaturaDeAnuncio } from "@/components/anuncio-origen";
 import { Section, Subhead } from "./section";
@@ -162,7 +161,9 @@ function Filas({ primera, filas }: { primera: string; filas: Fila[] }) {
 
 function Anuncio({ anuncio: a }: { anuncio: AdRowDto }) {
   const t = useTranslations("results.ads");
-  const titular = titularDeOrigen(a.headline, a.sourceType);
+  const tAd = useTranslations("adOrigin");
+  const esPost = a.sourceType === "post";
+  const titular = a.headline ?? (esPost ? tAd("untitledPost") : tAd("untitledAd"));
   return (
     <div className="flex min-w-0 items-center gap-2.5">
       <MiniaturaDeAnuncio imageAssetId={a.imageAssetId} alt={t("creativeAlt", { title: titular })} />
@@ -171,7 +172,7 @@ function Anuncio({ anuncio: a }: { anuncio: AdRowDto }) {
           {titular}
         </p>
         <p className="truncate text-[11px] text-text-3 sm:max-w-[20rem]">
-          {etiquetaDeOrigen(a.sourceType)}
+          {esPost ? tAd("labelPost") : tAd("labelAd")}
           {a.sourceId && <span className="font-mono"> · {a.sourceId}</span>}
         </p>
       </div>

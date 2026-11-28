@@ -1,6 +1,5 @@
 "use client";
 
-import { HANDOFF_LABELS } from "@/lib/eventos-hilo";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
@@ -34,6 +33,8 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { FichaPanel } from "@/components/ficha-panel";
 import { DeleteConversationDialog } from "./delete-conversation-dialog";
+
+const HANDOFF_REASONS = ["cliente", "modelo", "error", "ventana", "hostilidad", "manual_reply"];
 
 
 export function ContactPanel({
@@ -221,7 +222,12 @@ export function ContactPanel({
                 <UserRound className="h-4 w-4" strokeWidth={1.7} /> {t("humanAttention")}
               </p>
               <p className="mt-1 text-xs text-warning-text opacity-80">
-                {HANDOFF_LABELS[conversation.handoffReason ?? ""] ?? t("aiPausedFallback")}
+                {(() => {
+                  const r = conversation.handoffReason;
+                  return r && HANDOFF_REASONS.includes(r)
+                    ? t(`handoff.${r}`)
+                    : t("aiPausedFallback");
+                })()}
               </p>
               <Button
                 size="sm"

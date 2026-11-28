@@ -878,7 +878,8 @@
       "connectError": "Não foi possível ligar ao servidor. Tenta reencaminhar de novo.",
       "forwarding": "A reencaminhar…",
       "forwardTo": "Reencaminhar para {nombre}",
-      "chooseTarget": "Escolhe para quem"
+      "chooseTarget": "Escolhe para quem",
+      "titleByKind": "{kind, select, image {Reencaminhar imagem} video {Reencaminhar vídeo} audio {Reencaminhar áudio} document {Reencaminhar documento} other {Reencaminhar mensagem}}"
     },
     "audio": {
       "loadError": "Não foi possível carregar o áudio.",
@@ -926,7 +927,15 @@
       "contactNotes": "Notas do contacto",
       "notesPlaceholder": "O que é fixo do cliente: morada, como prefere pagar… (o desta conversa vai na Nota interna)",
       "saveNotes": "Guardar notas do contacto",
-      "deleteConversation": "Eliminar conversa…"
+      "deleteConversation": "Eliminar conversa…",
+      "handoff": {
+        "cliente": "O cliente pediu um humano",
+        "modelo": "O agente decidiu escalar",
+        "error": "Erro do fornecedor de IA",
+        "ventana": "Janela de 24h fechada",
+        "hostilidad": "O cliente ficou agressivo e o agente recuou",
+        "manual_reply": "Respondeu uma pessoa da equipa — IA em pausa"
+      }
     },
     "list": {
       "emptyTitle": "Ainda sem conversas",
@@ -956,7 +965,11 @@
       "noResults": "Sem resultados para este filtro.",
       "draft": "Rascunho:",
       "humanAttention": "Atendimento humano",
-      "removeFilter": "Remover filtro {texto}"
+      "removeFilter": "Remover filtro {texto}",
+      "venceLt1": "Expira em menos de 1 min",
+      "venceMin": "Expira em {m} min",
+      "venceH": "Expira em {h} h",
+      "venceHM": "Expira em {h} h {m} min"
     },
     "thread": {
       "location": "Localização",
@@ -978,6 +991,7 @@
       "textCopied": "Texto copiado",
       "copyFailed": "Não foi possível copiar o texto",
       "forwardedTo": "{hecho} para {name}",
+      "forwardDoneKind": "{kind, select, image {Imagem reencaminhada} video {Vídeo reencaminhado} audio {Áudio reencaminhado} document {Documento reencaminhado} other {Mensagem reencaminhada}}",
       "notDelivered": "Não foi entregue.",
       "noReason": "A Meta não indicou o motivo.",
       "aiReply": "Resposta gerada por IA",
@@ -1099,12 +1113,21 @@
       "saveError": "Não foi possível importar. Verifica a ligação.",
       "importing": "A importar…",
       "importWithCount": "Importar {count}",
-      "importPlain": "Importar"
+      "importPlain": "Importar",
+      "problems": {
+        "sin_telefono": "sem telefone",
+        "sin_codigo_pais": "falta o indicativo do país",
+        "telefono_invalido": "telefone inválido",
+        "repetido": "repetido no ficheiro"
+      }
     }
   },
   "pipeline": {
     "priorityPicker": {
-      "noPriority": "Sem prioridade"
+      "noPriority": "Sem prioridade",
+      "alta": "Alta",
+      "media": "Média",
+      "baja": "Baixa"
     },
     "amount": {
       "title": "Valor e prioridade",
@@ -1121,7 +1144,15 @@
       "subtitle": "{leadName} passa a Perdido. O motivo é a única coisa que depois explica o que mudar: sem ele, o gráfico de perdas não diz nada.",
       "note": "Nota (opcional)",
       "notePlaceholder": "Foi para uma agência local por metade do preço",
-      "confirm": "Marcar como perdido"
+      "confirm": "Marcar como perdido",
+      "reason": {
+        "precio": "Achou caro",
+        "no_es_perfil": "Não era o perfil",
+        "sin_presupuesto": "Sem orçamento agora",
+        "eligio_otro": "Foi com outro",
+        "nunca_contesto": "Nunca respondeu",
+        "otro": "Outro"
+      }
     },
     "stages": {
       "title": "Etapas do pipeline",
@@ -1355,6 +1386,26 @@
       "goAiSettings": "Ir para Definições → IA →",
       "roleTitle": "Papel: {role}",
       "loadRole": "Carregar o papel {role}",
+      "roleLabel": { "calificador": "Qualificador" },
+      "roleDesc": {
+        "calificador": "Atende quem escreve, percebe o que precisa, qualifica-o e marca com a equipa quando faz sentido."
+      },
+      "toolLabel": {
+        "ficha": "Preencher a ficha",
+        "etapa": "Mover de etapa",
+        "agendar": "Marcar reuniões",
+        "reprogramar": "Remarcar reuniões",
+        "salida": "Saída digna",
+        "escalar": "Passar a uma pessoa"
+      },
+      "toolDesc": {
+        "ficha": "Regista o que aprende do cliente na ficha dele no CRM.",
+        "etapa": "Avança o potencial cliente no pipeline quando a conversa o justifica. Nunca o dá por ganho nem por perdido.",
+        "agendar": "Oferece horários reais da agenda e reserva o que o cliente escolher.",
+        "reprogramar": "Move uma reunião já marcada para outro horário oferecido.",
+        "salida": "Despede-se com simpatia de quem não qualifica, com recursos se os houver.",
+        "escalar": "Quando o cliente pede, perante hostilidade ou o que não sabe. Sempre ligada."
+      },
       "toolsNote": "O agente aplica as alterações em poucos minutos, sem reimplementar nada.",
       "behaviorTitle": "Comportamento",
       "behaviorDesc": "Como o agente se apresenta e atua ao responder aos teus clientes.",
@@ -1657,7 +1708,12 @@
     "cannotGrant": "Só um proprietário ou administrador do negócio pode conceder isto.",
     "disclaimer": "A app atuará com as tuas permissões e só sobre este negócio. Não pode escrever aos teus clientes. Podes desligá-la quando quiseres em Definições → API.",
     "allow": "Permitir",
-    "cancel": "Cancelar"
+    "cancel": "Cancelar",
+    "perm": {
+      "read": { "title": "Ler", "detail": "Ver contactos, conversas, funil, marcações e a configuração." },
+      "operate": { "title": "Operar", "detail": "Criar e editar contactos, mover potenciais clientes, deixar notas e marcar reuniões." },
+      "configure": { "title": "Configurar o agente", "detail": "Instruções, conhecimento, agenda, etapas, respostas rápidas e a chave da IA." }
+    }
   },
   "ficha": {
     "title": "Ficha",
@@ -1685,6 +1741,10 @@
     "withVideo": " · com vídeo",
     "idLabel": "ID {id}",
     "metaClick": "A Meta identificou o clique",
-    "see": "Ver {label}"
+    "see": "Ver {label}",
+    "labelAd": "Anúncio",
+    "labelPost": "Publicação",
+    "untitledAd": "Anúncio sem título",
+    "untitledPost": "Publicação sem título"
   }
 }

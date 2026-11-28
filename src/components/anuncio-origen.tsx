@@ -4,7 +4,6 @@ import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ExternalLink, Megaphone } from "lucide-react";
 import type { AnuncioDto } from "@/lib/types";
-import { etiquetaDeOrigen, titularDeOrigen } from "@/lib/anuncios";
 
 /**
  * 019 — Miniatura del creativo para listas y tablas (Resultados). Sin imagen,
@@ -57,8 +56,10 @@ export function AnuncioOrigen({ anuncio }: { anuncio: AnuncioDto }) {
   // La imagen puede no estar (caducó antes de copiarse, host no permitido) o
   // dejar de servirse: la tarjeta sigue diciendo lo importante sin ella.
   const [imagenRota, setImagenRota] = useState(false);
-  const etiqueta = etiquetaDeOrigen(anuncio.sourceType);
-  const titular = titularDeOrigen(anuncio.headline, anuncio.sourceType);
+  const esPost = anuncio.sourceType === "post";
+  const etiqueta = esPost ? t("labelPost") : t("labelAd");
+  const titular =
+    anuncio.headline ?? (esPost ? t("untitledPost") : t("untitledAd"));
   const fecha = new Date(anuncio.capturedAt).toLocaleDateString(locale, {
     day: "numeric",
     month: "short",
@@ -72,7 +73,7 @@ export function AnuncioOrigen({ anuncio }: { anuncio: AnuncioDto }) {
     >
       <p className="flex items-center gap-1.5 text-[13px] font-medium text-info-text">
         <Megaphone className="h-4 w-4 shrink-0" strokeWidth={1.7} />
-        {etiqueta === "Anuncio" ? t("cameFromAd") : t("cameFromPost")}
+        {esPost ? t("cameFromPost") : t("cameFromAd")}
       </p>
 
       <div className="mt-2 flex items-start gap-2.5">

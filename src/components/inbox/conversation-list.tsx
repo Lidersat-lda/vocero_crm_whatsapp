@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Clock3, Inbox, Megaphone, SlidersHorizontal, Search, Sparkles, UserRound, X } from "lucide-react";
 import type { ConversationDto } from "@/lib/types";
-import { etiquetaDeOrigen, titularDeOrigen } from "@/lib/anuncios";
 import { CHANNEL_LABEL, type Channel } from "@/lib/channels";
 import { ChannelBadge } from "@/components/channel-badge";
 import { matchesQuery } from "@/lib/search";
@@ -16,9 +15,19 @@ import { emptyInboxDescription, formatTime, previewText } from "./helpers";
 import { EVENTO_BORRADOR, leerBorrador } from "@/lib/borradores";
 import { atajoBandeja, esCampoDeTexto, sirveEscribiendo, vecina } from "@/lib/atajos";
 import { hayDialogoAbierto } from "@/components/atajos-globales";
-import { etiquetaVence, porVencer } from "@/lib/filtros-bandeja";
+import { porVencer } from "@/lib/filtros-bandeja";
 import { fijadosPrimero } from "@/lib/fijados";
 import { PinMark, PinRowButton } from "./pin-toggle";
+
+/** «Vence en 1 h 20 min» / «Vence en 45 min» / «Vence en menos de 1 min». */
+function venceLabel(ms: number, t: ReturnType<typeof useTranslations<"inbox.list">>): string {
+  const min = Math.floor(ms / 60_000);
+  if (min < 1) return t("venceLt1");
+  const h = Math.floor(min / 60);
+  const m = min % 60;
+  if (h === 0) return t("venceMin", { m });
+  return m === 0 ? t("venceH", { h }) : t("venceHM", { h, m });
+}
 
 /* Puntos de etapa: los tokens del tema, no hex copiados del tema claro —
    así siguen al acento white-label y se recalculan en oscuro. */
@@ -104,6 +113,7 @@ export function ConversationList({
 }) {
   const t = useTranslations("inbox.list");
   const tc = useTranslations("common");
+  const tAd = useTranslations("adOrigin");
   const [query, setQuery] = useState("");
   // 052 (enmienda) — Dos pestañas y un botón «Filtrar» con lo demás.
   const [filter, setFilter] = useState<"all" | "unread">("all");
@@ -534,7 +544,7 @@ export function ConversationList({
                             className="inline-flex items-center gap-1 rounded-full border border-warning-soft bg-warning-tint px-2 py-0.5 text-[11px] font-semibold text-warning-text"
                           >
                             <Clock3 className="h-3 w-3" strokeWidth={1.8} />
-                            {etiquetaVence(c.windowRemainingMs)}
+                            {venceLabel(c.windowRemainingMs, t)}
                           </span>
                         )}
                         {c.handoffAt && (
@@ -546,11 +556,16 @@ export function ConversationList({
                         {c.anuncio && (
                           <span
                             className="inline-flex min-w-0 items-center gap-1 rounded-full border border-info-soft bg-info-tint px-2 py-0.5 text-[11px] text-info-text"
-                            title={titularDeOrigen(c.anuncio.headline, c.anuncio.sourceType)}
+                            title={
+                              c.anuncio.headline ??
+                              (c.anuncio.sourceType === "post"
+                                ? tAd("untitledPost")
+                                : tAd("untitledAd"))
+                            }
                           >
                             <Megaphone className="h-3 w-3 shrink-0" strokeWidth={1.7} />
                             <span className="truncate">
-                              {etiquetaDeOrigen(c.anuncio.sourceType)}
+                              {c.anuncio.sourceType === "post" ? tAd("labelPost") : tAd("labelAd")}
                               {c.anuncio.headline ? ` · ${c.anuncio.headline}` : ""}
                             </span>
                           </span>
