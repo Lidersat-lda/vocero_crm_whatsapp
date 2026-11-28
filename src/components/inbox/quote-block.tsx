@@ -22,6 +22,7 @@ export function QuoteBlock({
   className?: string;
 }) {
   const t = useTranslations("inbox.quote");
+  const tMedia = useTranslations("media");
   const autor =
     cita.direction === "in" ? contactName : cita.direction === "out" ? t("you") : null;
   const contenido = (
@@ -42,7 +43,7 @@ export function QuoteBlock({
           !cita.id && "italic text-text-3"
         )}
       >
-        {textoDeCita(cita)}
+        {textoDeCita(cita, tMedia)}
       </span>
     </>
   );

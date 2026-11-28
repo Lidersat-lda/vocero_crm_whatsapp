@@ -30,6 +30,7 @@ export function ForwardDialog({
 }) {
   const t = useTranslations("inbox.forward");
   const tc = useTranslations("common");
+  const tMedia = useTranslations("media");
   const [query, setQuery] = useState("");
   const [targetId, setTargetId] = useState("");
   const [caption, setCaption] = useState(message.media?.caption ?? "");
@@ -122,7 +123,7 @@ export function ForwardDialog({
           <p className="mb-3 flex items-center gap-2 rounded-md border bg-subtle p-2.5 text-sm">
             <Paperclip className="h-4 w-4 shrink-0 text-brand" strokeWidth={1.7} />
             <span className="min-w-0 truncate">
-              {mediaLabel(message.media.kind)}
+              {mediaLabel(message.media.kind, tMedia)}
               {message.media.fileName ? ` · ${message.media.fileName}` : ""}
             </span>
           </p>

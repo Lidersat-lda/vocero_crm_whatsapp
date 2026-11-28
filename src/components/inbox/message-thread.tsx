@@ -74,6 +74,7 @@ type ContactPayload = {
 /** 008 — Previsualización del adjunto de un mensaje, por tipo. */
 function MediaBlock({ media }: { media: MessageMediaDto }) {
   const t = useTranslations("inbox.thread");
+  const tMedia = useTranslations("media");
   const src = `/api/media/${media.assetId}`;
 
   if (media.kind === "location") {
@@ -141,7 +142,7 @@ function MediaBlock({ media }: { media: MessageMediaDto }) {
     return (
       <span className="inline-flex items-center gap-1.5 text-text-3">
         <Paperclip className="h-3.5 w-3.5" strokeWidth={1.7} />
-        {mediaLabel(media.kind)}{" "}
+        {mediaLabel(media.kind, tMedia)}{" "}
         {media.fetchStatus === "failed" ? t("unavailable") : t("downloading")}
       </span>
     );
@@ -153,7 +154,7 @@ function MediaBlock({ media }: { media: MessageMediaDto }) {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={src}
-          alt={media.caption ?? mediaLabel(media.kind)}
+          alt={media.caption ?? mediaLabel(media.kind, tMedia)}
           className="max-h-72 max-w-full rounded-md object-contain"
           loading="lazy"
         />
@@ -411,6 +412,7 @@ export function MessageThread({
 }) {
   const t = useTranslations("inbox.thread");
   const tc = useTranslations("common");
+  const tMedia = useTranslations("media");
   const scrollRef = useRef<HTMLDivElement>(null);
   // 045 — El hilo se queda abajo mientras crece (una foto o un audio que
   // terminan de cargar), salvo que el operador haya subido a leer.
@@ -617,7 +619,7 @@ export function MessageThread({
                 ) : (
                   <span className="inline-flex items-center gap-1.5 text-text-3">
                     <Paperclip className="h-3.5 w-3.5" strokeWidth={1.7} />
-                    {mediaLabel(m.type)}
+                    {mediaLabel(m.type, tMedia)}
                     {m.text ? ` — ${m.text}` : ""}
                   </span>
                 )}

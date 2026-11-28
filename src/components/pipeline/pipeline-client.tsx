@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import {
   DndContext,
@@ -427,6 +427,7 @@ function LeadCard({
   onEditAmount?: (lead: BoardLead) => void;
 }) {
   const t = useTranslations("pipeline.board");
+  const locale = useLocale();
   return (
     <div
       className={cn(
@@ -443,7 +444,7 @@ function LeadCard({
           </div>
           <p className="text-[11px] text-muted-foreground">
             {lead.lastActivityAt
-              ? t("activity", { time: formatTime(lead.lastActivityAt) })
+              ? t("activity", { time: formatTime(lead.lastActivityAt, locale) })
               : t("noActivity")}
           </p>
         </div>

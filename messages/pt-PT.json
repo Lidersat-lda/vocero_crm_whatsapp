@@ -969,7 +969,10 @@
       "venceLt1": "Expira em menos de 1 min",
       "venceMin": "Expira em {m} min",
       "venceH": "Expira em {h} h",
-      "venceHM": "Expira em {h} h {m} min"
+      "venceHM": "Expira em {h} h {m} min",
+      "channelOr": "ou",
+      "emptyDescOne": "Quando alguém escrever para o teu número de WhatsApp, a conversa aparece aqui em tempo real.",
+      "emptyDescMany": "Quando alguém te escrever por {list}, a conversa aparece aqui em tempo real."
     },
     "thread": {
       "location": "Localização",
@@ -1755,5 +1758,23 @@
     "byAgent": " · pelo agente",
     "aiPaused": "A IA parou",
     "aiPausedReason": "A IA parou: {reason}"
+  },
+  "media": {
+    "image": "Imagem",
+    "audio": "Áudio",
+    "video": "Vídeo",
+    "document": "Documento",
+    "sticker": "Autocolante",
+    "location": "Localização",
+    "contacts": "Contacto partilhado",
+    "template": "Modelo",
+    "other": "Conteúdo",
+    "newMessage": "Mensagem nova",
+    "quotedMessage": "Mensagem",
+    "quotedUnavailable": "Mensagem indisponível"
+  },
+  "duration": {
+    "days": "{n} dias",
+    "dayWithHours": "1 dia {h}h"
   }
 }

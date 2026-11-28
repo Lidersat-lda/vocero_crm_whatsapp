@@ -71,6 +71,7 @@ export function Composer({
 }) {
   const t = useTranslations("inbox.composer");
   const tc = useTranslations("common");
+  const tDur = useTranslations("duration");
   // 051 — Lo que quedó escrito en esta conversación vuelve al regresar a ella.
   const [text, setText] = useState(() => leerBorrador("responder", conversation.id));
   const [sending, setSending] = useState(false);
@@ -852,7 +853,7 @@ export function Composer({
         )}
         <p className="font-mono text-[10.5px] tracking-[0.04em] text-text-3">
           {soloPersona
-            ? t("humanWindowRemaining", { tiempo: formatRemainingLong(human!.remainingMs) })
+            ? t("humanWindowRemaining", { tiempo: formatRemainingLong(human!.remainingMs, tDur) })
             : t("windowRemaining", { tiempo: formatRemaining(conversation.windowRemainingMs) })}
         </p>
       </div>

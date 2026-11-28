@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Clock3, Inbox, Megaphone, SlidersHorizontal, Search, Sparkles, UserRound, X } from "lucide-react";
 import type { ConversationDto } from "@/lib/types";
 import { CHANNEL_LABEL, type Channel } from "@/lib/channels";
@@ -76,7 +76,7 @@ function InboxEmptyState({
       icon={Inbox}
       className="h-full"
       title={t("emptyTitle")}
-      description={emptyInboxDescription(channels.map((ch) => CHANNEL_LABEL[ch]))}
+      description={emptyInboxDescription(channels.map((ch) => CHANNEL_LABEL[ch]), t)}
       action={
         !failed && (
           <Button
@@ -114,6 +114,8 @@ export function ConversationList({
   const t = useTranslations("inbox.list");
   const tc = useTranslations("common");
   const tAd = useTranslations("adOrigin");
+  const tMedia = useTranslations("media");
+  const locale = useLocale();
   const [query, setQuery] = useState("");
   // 052 (enmienda) — Dos pestañas y un botón «Filtrar» con lo demás.
   const [filter, setFilter] = useState<"all" | "unread">("all");
@@ -496,7 +498,7 @@ export function ConversationList({
                           )}
                         >
                           <PinMark pinned={Boolean(c.pinnedAt)} />
-                          {formatTime(c.lastMessageAt)}
+                          {formatTime(c.lastMessageAt, locale)}
                         </span>
                       </span>
                       <span className="mt-0.5 flex items-center justify-between gap-2">
@@ -515,7 +517,7 @@ export function ConversationList({
                                 {borrador.replace(/\s+/g, " ")}
                               </>
                             ) : (
-                              previewText(c.preview)
+                              previewText(c.preview, tMedia)
                             );
                           })()}
                         </span>

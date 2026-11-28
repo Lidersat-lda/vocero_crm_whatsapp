@@ -2,7 +2,7 @@
  * 056 — Lo puro de los avisos del sistema y de la reconexión del tiempo real:
  * cuándo avisa (D2), qué dice (D3) y cuánto espera antes de reintentar (D6).
  */
-import { mediaLabel } from "@/components/inbox/helpers";
+import { mediaLabel, type Traductor } from "@/components/inbox/helpers";
 
 /** El texto del aviso no pasa de aquí. */
 export const AVISO_MAX_CARACTERES = 120;
@@ -27,20 +27,26 @@ export function debeAvisarSistema(c: {
   return !(c.visible && c.foco);
 }
 
-/** D3 — El texto del aviso: el mensaje recortado, o la etiqueta del adjunto. */
-export function cuerpoAviso(m: {
-  type?: string;
-  text?: string | null;
-  media?: { kind: string; caption?: string | null } | null;
-}): string {
+/**
+ * D3 — El texto del aviso: el mensaje recortado, o la etiqueta del adjunto.
+ * `t` es el traductor del namespace `media` (incluye `newMessage`).
+ */
+export function cuerpoAviso(
+  m: {
+    type?: string;
+    text?: string | null;
+    media?: { kind: string; caption?: string | null } | null;
+  },
+  t: Traductor
+): string {
   const texto = (m.text ?? m.media?.caption ?? "").replace(/\s+/g, " ").trim();
   if (texto) {
     return texto.length > AVISO_MAX_CARACTERES
       ? `${texto.slice(0, AVISO_MAX_CARACTERES - 1).trimEnd()}…`
       : texto;
   }
-  if (m.media) return mediaLabel(m.media.kind);
-  return m.type && m.type !== "text" ? mediaLabel(m.type) : "Mensaje nuevo";
+  if (m.media) return mediaLabel(m.media.kind, t);
+  return m.type && m.type !== "text" ? mediaLabel(m.type, t) : t("newMessage");
 }
 
 /** D3 — A dónde lleva el aviso al tocarlo. */
