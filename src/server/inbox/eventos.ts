@@ -1,7 +1,13 @@
 import { and, asc, eq } from "drizzle-orm";
+import { getTranslations } from "next-intl/server";
 import { getDb, schema } from "@/lib/db";
 import { scoped } from "@/lib/db/tenant";
-import { textoEventoEtapa, textoTraspaso, type EventoHiloDto } from "@/lib/eventos-hilo";
+import {
+  textoEventoEtapa,
+  textoTraspaso,
+  type EventoHiloDto,
+  type Traductor,
+} from "@/lib/eventos-hilo";
 
 /**
  * 054 — Los eventos del hilo de una conversación, por hora: los cambios de
@@ -31,6 +37,11 @@ export async function eventosDeConversacion(
     .limit(1);
   const conv = convRows[0];
   if (!conv) return null;
+
+  // El idioma del negocio resuelto por la petición (`src/i18n/request.ts`).
+  const tx = await getTranslations();
+  const t: Traductor = (key, values) =>
+    tx(key as Parameters<typeof tx>[0], values as never);
 
   const eventos: EventoHiloDto[] = [];
 
@@ -65,7 +76,7 @@ export async function eventosDeConversacion(
       eventos.push({
         id: f.id,
         tipo: "etapa",
-        texto: textoEventoEtapa(f),
+        texto: textoEventoEtapa(f, t),
         createdAt: f.occurredAt.toISOString(),
       });
     }
@@ -75,7 +86,7 @@ export async function eventosDeConversacion(
     eventos.push({
       id: `traspaso-${conversationId}`,
       tipo: "traspaso",
-      texto: textoTraspaso(conv.handoffReason),
+      texto: textoTraspaso(conv.handoffReason, t),
       createdAt: conv.handoffAt.toISOString(),
     });
   }

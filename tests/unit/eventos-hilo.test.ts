@@ -1,18 +1,32 @@
 import { describe, expect, it } from "vitest";
-import { textoEventoEtapa, textoTraspaso } from "@/lib/eventos-hilo";
+import { textoEventoEtapa, textoTraspaso, type Traductor } from "@/lib/eventos-hilo";
 import { intercalarNotas } from "@/lib/notas";
+import es from "../../messages/es.json";
+
+/** Traductor falso: resuelve la clave contra el catálogo `es` y mete `{var}`. */
+const t: Traductor = (key, values) => {
+  const raw = key
+    .split(".")
+    .reduce<unknown>((o, k) => (o as Record<string, unknown> | undefined)?.[k], es);
+  let s = typeof raw === "string" ? raw : key;
+  if (values) for (const [k, v] of Object.entries(values)) s = s.replace(`{${k}}`, String(v));
+  return s;
+};
 
 /** 054 — El texto de cada evento del hilo y dónde cae entre los mensajes. */
 describe("054 — cambios de etapa", () => {
   const ev = (p: Partial<Parameters<typeof textoEventoEtapa>[0]> = {}) =>
-    textoEventoEtapa({
-      fromStageName: "Nuevo",
-      toStageName: "Interesado",
-      lossReason: null,
-      source: "dueno",
-      actorNombre: "Ana",
-      ...p,
-    });
+    textoEventoEtapa(
+      {
+        fromStageName: "Nuevo",
+        toStageName: "Interesado",
+        lossReason: null,
+        source: "dueno",
+        actorNombre: "Ana",
+        ...p,
+      },
+      t
+    );
 
   it("dice a dónde pasó y quién lo movió", () => {
     expect(ev()).toBe("Pasó a Interesado · por Ana");
@@ -39,10 +53,10 @@ describe("054 — cambios de etapa", () => {
 
 describe("054 — traspaso a una persona", () => {
   it("con las palabras del panel del contacto", () => {
-    expect(textoTraspaso("cliente")).toBe("La IA se pausó: el cliente pidió un humano");
-    expect(textoTraspaso("hostilidad")).toBe("La IA se pausó: el cliente se puso agresivo y el agente se retiró");
-    expect(textoTraspaso(null)).toBe("La IA se pausó");
-    expect(textoTraspaso("desconocido")).toBe("La IA se pausó");
+    expect(textoTraspaso("cliente", t)).toBe("La IA se pausó: el cliente pidió un humano");
+    expect(textoTraspaso("hostilidad", t)).toBe("La IA se pausó: el cliente se puso agresivo y el agente se retiró");
+    expect(textoTraspaso(null, t)).toBe("La IA se pausó");
+    expect(textoTraspaso("desconocido", t)).toBe("La IA se pausó");
   });
 });
 

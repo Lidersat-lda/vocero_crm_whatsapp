@@ -21,6 +21,7 @@ export function SalesSection({
   currency: string;
 }) {
   const t = useTranslations("results.sales");
+  const tLoss = useTranslations("pipeline.loss");
   const locale = useLocale();
   const money = (c: number | null) => formatMoneyCents(c, currency) ?? "—";
   return (
@@ -152,7 +153,11 @@ export function SalesSection({
                     <tbody>
                       {data.lossReasons.map((r) => (
                         <tr key={r.reason} className="border-b last:border-0">
-                          <td className="py-1.5 pr-2">{r.label}</td>
+                          <td className="py-1.5 pr-2">
+                            {r.reason === "sin_registro"
+                              ? t("noLossReason")
+                              : tLoss(`reason.${r.reason}`)}
+                          </td>
                           <td className="py-1.5 text-right tabular-nums">{r.count}</td>
                         </tr>
                       ))}

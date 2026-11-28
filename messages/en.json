@@ -1583,6 +1583,7 @@
       "timeToWin": "From first contact to close: <b>{days} days</b> on average.",
       "whyLost": "Why they were lost",
       "lossEmpty": "No deal lost in this period.",
+      "noLossReason": "No reason recorded",
       "colReason": "Reason",
       "colDeals": "Deals",
       "todayFunnel": "In the funnel today",
@@ -1746,5 +1747,13 @@
     "labelPost": "Post",
     "untitledAd": "Untitled ad",
     "untitledPost": "Untitled post"
+  },
+  "threadEvents": {
+    "enteredFunnel": "Entered the funnel at {stage}",
+    "movedTo": "Moved to {stage}",
+    "byActor": " · by {actor}",
+    "byAgent": " · by the agent",
+    "aiPaused": "The AI paused",
+    "aiPausedReason": "The AI paused: {reason}"
   }
 }

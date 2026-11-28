@@ -1,4 +1,4 @@
-import { createElement } from "react";
+import { createElement, type FunctionComponent } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { NextIntlClientProvider } from "next-intl";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -92,7 +92,10 @@ describe("la sección del agente y la bandera AGENDA", () => {
   const pintar = (agenda: boolean, data: BotBlockDto) =>
     renderToStaticMarkup(
       createElement(
-        NextIntlClientProvider,
+        NextIntlClientProvider as unknown as FunctionComponent<{
+          locale: string;
+          messages: typeof mensajes;
+        }>,
         { locale: "es", messages: mensajes },
         createElement(BotSection, { data, loading: false, error: null, agenda })
       )

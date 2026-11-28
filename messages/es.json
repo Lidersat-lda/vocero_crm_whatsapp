@@ -1583,6 +1583,7 @@
       "timeToWin": "Del primer contacto al cierre: <b>{days} días</b> en promedio.",
       "whyLost": "Por qué se perdieron",
       "lossEmpty": "Ningún trato perdido en este periodo.",
+      "noLossReason": "Sin motivo registrado",
       "colReason": "Motivo",
       "colDeals": "Tratos",
       "todayFunnel": "Hoy en el embudo",
@@ -1746,5 +1747,13 @@
     "labelPost": "Publicación",
     "untitledAd": "Anuncio sin título",
     "untitledPost": "Publicación sin título"
+  },
+  "threadEvents": {
+    "enteredFunnel": "Entró al embudo en {stage}",
+    "movedTo": "Pasó a {stage}",
+    "byActor": " · por {actor}",
+    "byAgent": " · por el agente",
+    "aiPaused": "La IA se pausó",
+    "aiPausedReason": "La IA se pausó: {reason}"
   }
 }

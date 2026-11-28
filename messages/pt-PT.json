@@ -1583,6 +1583,7 @@
       "timeToWin": "Do primeiro contacto ao fecho: <b>{days} dias</b> em média.",
       "whyLost": "Porque se perderam",
       "lossEmpty": "Nenhum negócio perdido neste período.",
+      "noLossReason": "Sem motivo registado",
       "colReason": "Motivo",
       "colDeals": "Negócios",
       "todayFunnel": "Hoje no funil",
@@ -1746,5 +1747,13 @@
     "labelPost": "Publicação",
     "untitledAd": "Anúncio sem título",
     "untitledPost": "Publicação sem título"
+  },
+  "threadEvents": {
+    "enteredFunnel": "Entrou no funil em {stage}",
+    "movedTo": "Passou a {stage}",
+    "byActor": " · por {actor}",
+    "byAgent": " · pelo agente",
+    "aiPaused": "A IA parou",
+    "aiPausedReason": "A IA parou: {reason}"
   }
 }
