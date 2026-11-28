@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { signIn } from "@/lib/auth/client";
@@ -11,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export default function LoginPage() {
+  const t = useTranslations("auth");
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -24,11 +26,7 @@ export default function LoginPage() {
     const { error: err } = await signIn.email({ email, password });
     setLoading(false);
     if (err) {
-      setError(
-        err.status === 429
-          ? "Demasiados intentos. Espera unos minutos."
-          : "Correo o contraseña incorrectos."
-      );
+      setError(err.status === 429 ? t("tooManyAttempts") : t("badCredentials"));
       return;
     }
     // 069 — Si el login lo pidió el OAuth del MCP, se vuelve a su pantalla de
@@ -47,12 +45,12 @@ export default function LoginPage() {
   return (
     <Card className="shadow-md">
       <CardHeader>
-        <CardTitle>Iniciar sesión</CardTitle>
+        <CardTitle>{t("signInTitle")}</CardTitle>
       </CardHeader>
       <CardContent>
         <form onSubmit={onSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor="email">Correo</Label>
+            <Label htmlFor="email">{t("email")}</Label>
             <Input
               id="email"
               type="email"
@@ -63,7 +61,7 @@ export default function LoginPage() {
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="password">Contraseña</Label>
+            <Label htmlFor="password">{t("password")}</Label>
             <Input
               id="password"
               type="password"
@@ -75,12 +73,12 @@ export default function LoginPage() {
           </div>
           {error && <p className="text-sm text-destructive">{error}</p>}
           <Button type="submit" className="w-full" disabled={loading}>
-            {loading ? "Entrando…" : "Entrar"}
+            {loading ? t("entering") : t("enter")}
           </Button>
           <p className="text-center text-sm text-muted-foreground">
-            ¿Primera vez aquí?{" "}
+            {t("firstTime")}{" "}
             <Link href="/register" className="text-primary hover:underline">
-              Crear la cuenta inicial
+              {t("createInitial")}
             </Link>
           </p>
         </form>

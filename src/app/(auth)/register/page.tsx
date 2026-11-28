@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { signUp } from "@/lib/auth/client";
@@ -10,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export default function RegisterPage() {
+  const t = useTranslations("auth");
   const router = useRouter();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -25,13 +27,11 @@ export default function RegisterPage() {
     setLoading(false);
     if (err) {
       if (err.status === 403) {
-        setError(
-          "El registro está cerrado: esta instancia ya tiene su organización. Pide acceso al propietario."
-        );
+        setError(t("registrationClosed"));
       } else if (err.status === 429) {
-        setError("Demasiados intentos. Espera unos minutos.");
+        setError(t("tooManyAttempts"));
       } else {
-        setError(err.message ?? "No se pudo crear la cuenta.");
+        setError(err.message ?? t("createFailed"));
       }
       return;
     }
@@ -44,16 +44,13 @@ export default function RegisterPage() {
   return (
     <Card className="shadow-md">
       <CardHeader>
-        <CardTitle>Crear cuenta</CardTitle>
-        <CardDescription>
-          El primer registro crea la organización de esta instancia y queda
-          como propietario.
-        </CardDescription>
+        <CardTitle>{t("registerTitle")}</CardTitle>
+        <CardDescription>{t("registerDesc")}</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={onSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor="name">Tu nombre</Label>
+            <Label htmlFor="name">{t("yourName")}</Label>
             <Input
               id="name"
               required
@@ -62,7 +59,7 @@ export default function RegisterPage() {
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="email">Correo</Label>
+            <Label htmlFor="email">{t("email")}</Label>
             <Input
               id="email"
               type="email"
@@ -73,7 +70,7 @@ export default function RegisterPage() {
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="password">Contraseña</Label>
+            <Label htmlFor="password">{t("password")}</Label>
             <Input
               id="password"
               type="password"
@@ -86,12 +83,12 @@ export default function RegisterPage() {
           </div>
           {error && <p className="text-sm text-destructive">{error}</p>}
           <Button type="submit" className="w-full" disabled={loading}>
-            {loading ? "Creando…" : "Crear cuenta"}
+            {loading ? t("creating") : t("createAccount")}
           </Button>
           <p className="text-center text-sm text-muted-foreground">
-            ¿Ya tienes cuenta?{" "}
+            {t("haveAccount")}{" "}
             <Link href="/login" className="text-primary hover:underline">
-              Inicia sesión
+              {t("signInLink")}
             </Link>
           </p>
         </form>

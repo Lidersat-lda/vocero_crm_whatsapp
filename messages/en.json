@@ -34,6 +34,7 @@
     "settings": "Settings",
     "sections": "Sections",
     "closeMenu": "Close menu",
+    "openMenu": "Open menu",
     "logout": "Log out",
     "account": "Your account",
     "roleOwner": "Owner",
@@ -1621,5 +1622,69 @@
     "howToConnectAgent": "How to connect your agent",
     "finalTitle": "Last: turn on {agent}",
     "finalBody": "Your agent starts off: until you turn it on it answers no one, and any messages that arrive you handle yourself from the Inbox. With the steps done and your agent connected, the button to turn it on appears here."
+  },
+  "meta": {
+    "description": "{product} with an AI agent and a self-evaluation Lab"
+  },
+  "auth": {
+    "heroCrm": "The CRM",
+    "heroYours": "that's yours.",
+    "heroNeutral": "{product} with an AI agent",
+    "email": "Email",
+    "password": "Password",
+    "tooManyAttempts": "Too many attempts. Wait a few minutes.",
+    "signInTitle": "Sign in",
+    "badCredentials": "Wrong email or password.",
+    "entering": "Signing in…",
+    "enter": "Sign in",
+    "firstTime": "First time here?",
+    "createInitial": "Create the initial account",
+    "registerTitle": "Create account",
+    "registerDesc": "The first registration creates this instance's organization and becomes the owner.",
+    "registrationClosed": "Registration is closed: this instance already has its organization. Ask the owner for access.",
+    "createFailed": "Couldn't create the account.",
+    "yourName": "Your name",
+    "creating": "Creating…",
+    "createAccount": "Create account",
+    "haveAccount": "Already have an account?",
+    "signInLink": "Sign in",
+    "cantConnect": "This app can't be connected",
+    "noAccessTitle": "Your account doesn't have access to this business",
+    "noAccessText": "You signed in as {email}, who isn't part of «{business}». Ask to be invited or sign in with another account.",
+    "connectTitle": "Connect «{app}»",
+    "connectDesc": "This app requests access to <b>{business}</b> on your behalf{user}. On accepting you'll return to <code>{url}</code>.",
+    "canDo": "It will be able to:",
+    "cannotGrant": "Only a business owner or admin can grant this.",
+    "disclaimer": "The app will act with your permissions and only on this business. It can't message your clients. You can disconnect it whenever you want in Settings → API.",
+    "allow": "Allow",
+    "cancel": "Cancel"
+  },
+  "ficha": {
+    "title": "Profile",
+    "add": "Add",
+    "empty": "Still empty. What your agent learns about the lead while chatting shows up here — and you can write it in too.",
+    "valueOf": "Value of {label}",
+    "save": "Save",
+    "cancel": "Cancel",
+    "edit": "Edit {label}",
+    "newKeyPlaceholder": "What data (e.g. budget)",
+    "newKeyLabel": "Data name",
+    "newValuePlaceholder": "Value",
+    "newValueLabel": "Data value"
+  },
+  "connection": {
+    "offlineRealtime": "No real-time connection. Retrying…",
+    "offlineNoNet": "No internet. New messages will appear when the network is back.",
+    "retryNow": "Retry now"
+  },
+  "adOrigin": {
+    "cameFromAd": "Came from an ad",
+    "cameFromPost": "Came from a post",
+    "creativeAlt": "Creative: {title}",
+    "firstMessage": "First message · {date}",
+    "withVideo": " · with video",
+    "idLabel": "ID {id}",
+    "metaClick": "Meta identified the click",
+    "see": "See {label}"
   }
 }

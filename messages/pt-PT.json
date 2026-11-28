@@ -34,6 +34,7 @@
     "settings": "Definições",
     "sections": "Secções",
     "closeMenu": "Fechar o menu",
+    "openMenu": "Abrir o menu",
     "logout": "Terminar sessão",
     "account": "A tua conta",
     "roleOwner": "Proprietário",
@@ -1621,5 +1622,69 @@
     "howToConnectAgent": "Como ligar o teu agente",
     "finalTitle": "No fim: ligar {agent}",
     "finalBody": "O teu agente começa desligado: enquanto não o ligares não responde a ninguém e as mensagens que chegarem atende-las tu na Caixa de entrada. Com os passos prontos e o teu agente ligado, o botão para o ligar aparece aqui."
+  },
+  "meta": {
+    "description": "{product} com agente de IA e Laboratório de autoavaliação"
+  },
+  "auth": {
+    "heroCrm": "O CRM",
+    "heroYours": "que é teu.",
+    "heroNeutral": "{product} com agente de IA",
+    "email": "Correio eletrónico",
+    "password": "Palavra-passe",
+    "tooManyAttempts": "Demasiadas tentativas. Espera uns minutos.",
+    "signInTitle": "Iniciar sessão",
+    "badCredentials": "Correio eletrónico ou palavra-passe incorretos.",
+    "entering": "A entrar…",
+    "enter": "Entrar",
+    "firstTime": "Primeira vez aqui?",
+    "createInitial": "Criar a conta inicial",
+    "registerTitle": "Criar conta",
+    "registerDesc": "O primeiro registo cria a organização desta instância e fica como proprietário.",
+    "registrationClosed": "O registo está fechado: esta instância já tem a sua organização. Pede acesso ao proprietário.",
+    "createFailed": "Não foi possível criar a conta.",
+    "yourName": "O teu nome",
+    "creating": "A criar…",
+    "createAccount": "Criar conta",
+    "haveAccount": "Já tens conta?",
+    "signInLink": "Inicia sessão",
+    "cantConnect": "Não é possível ligar esta app",
+    "noAccessTitle": "A tua conta não tem acesso a este negócio",
+    "noAccessText": "Entraste como {email}, que não faz parte de «{business}». Pede que te convidem ou entra com outra conta.",
+    "connectTitle": "Ligar «{app}»",
+    "connectDesc": "Esta app pede acesso a <b>{business}</b> em teu nome{user}. Ao aceitar voltarás a <code>{url}</code>.",
+    "canDo": "Poderá:",
+    "cannotGrant": "Só um proprietário ou administrador do negócio pode conceder isto.",
+    "disclaimer": "A app atuará com as tuas permissões e só sobre este negócio. Não pode escrever aos teus clientes. Podes desligá-la quando quiseres em Definições → API.",
+    "allow": "Permitir",
+    "cancel": "Cancelar"
+  },
+  "ficha": {
+    "title": "Ficha",
+    "add": "Adicionar",
+    "empty": "Ainda vazia. Aqui aparece o que o teu agente vai descobrindo sobre o potencial cliente enquanto conversa — e podes escrevê-lo tu.",
+    "valueOf": "Valor de {label}",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "edit": "Editar {label}",
+    "newKeyPlaceholder": "Que dado (ex. orçamento)",
+    "newKeyLabel": "Nome do dado",
+    "newValuePlaceholder": "Valor",
+    "newValueLabel": "Valor do dado"
+  },
+  "connection": {
+    "offlineRealtime": "Sem ligação em tempo real. A tentar de novo…",
+    "offlineNoNet": "Sem internet. As mensagens novas aparecem quando a rede voltar.",
+    "retryNow": "Tentar agora"
+  },
+  "adOrigin": {
+    "cameFromAd": "Chegou por um anúncio",
+    "cameFromPost": "Chegou por uma publicação",
+    "creativeAlt": "Criativo: {title}",
+    "firstMessage": "Primeira mensagem · {date}",
+    "withVideo": " · com vídeo",
+    "idLabel": "ID {id}",
+    "metaClick": "A Meta identificou o clique",
+    "see": "Ver {label}"
   }
 }
