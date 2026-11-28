@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import {
   AlertTriangle,
@@ -52,14 +53,8 @@ type Case = {
   transcript: { role: "cliente" | "agente" | "sistema"; text: string }[];
 };
 
-const TIPO_LABELS: Record<Hallazgo["tipo"], string> = {
-  alucinacion: "Alucinación",
-  fuera_de_kb: "Fuera del conocimiento",
-  debio_escalar: "Debió escalar",
-  tono: "Tono",
-};
-
 export function LabClient() {
+  const t = useTranslations("lab");
   const [runs, setRuns] = useState<Run[]>([]);
   const [aiConfigured, setAiConfigured] = useState(true);
   // 036 — El Laboratorio prueba al agente conectado; sin él no hay a quién.
@@ -125,7 +120,7 @@ export function LabClient() {
         setBrainConnected(false);
         return;
       }
-      setError(data?.error?.message ?? "No se pudo lanzar la corrida");
+      setError(data?.error?.message ?? t("launchError"));
       return;
     }
     const data = (await res.json()) as { runId: string };
@@ -142,19 +137,18 @@ export function LabClient() {
         <Header running={false} launching={false} onLaunch={() => {}} disabled />
         <div className="m-4 rounded-lg border border-brand-soft bg-brand-tint p-6 text-center sm:m-6 sm:p-8">
           <Sparkles className="mx-auto mb-2 h-8 w-8 text-primary" />
-          <p className="font-medium">
-            Configura tu proveedor de IA para usar el Laboratorio
-          </p>
+          <p className="font-medium">{t("aiNotConfiguredTitle")}</p>
           <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
-            Con esa llave piensan tu agente (a través del CRM) y el juez que
-            califica cada conversación: configúrala en{" "}
-            <Link
-              href="/settings/ai"
-              className="font-medium text-brand-text underline underline-offset-2"
-            >
-              Ajustes → IA
-            </Link>{" "}
-            y vuelve aquí.
+            {t.rich("aiNotConfiguredBody", {
+              link: (chunks) => (
+                <Link
+                  href="/settings/ai"
+                  className="font-medium text-brand-text underline underline-offset-2"
+                >
+                  {chunks}
+                </Link>
+              ),
+            })}
           </p>
         </div>
       </div>
@@ -181,19 +175,16 @@ export function LabClient() {
         >
           <Cable aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-text-3" strokeWidth={1.7} />
           <div className="min-w-0 text-sm">
-            <p className="font-semibold">Sin agente conectado</p>
+            <p className="font-semibold">{t("noBrainTitle")}</p>
             <p className="mt-0.5 leading-relaxed text-text-2">
-              El Laboratorio prueba al agente que contesta a tus clientes:
-              clientes simulados conversan con él y un juez califica cada
-              conversación. Vocero no trae agente propio, y esta instancia aún
-              no tiene uno conectado.{" "}
+              {t("noBrainBody")}{" "}
               <a
                 href={GUIA_DEL_PAR_URL}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-0.5 whitespace-nowrap font-medium text-brand-text underline underline-offset-2 hover:text-brand"
               >
-                Cómo conectarlo
+                {t("howToConnect")}
                 <ArrowUpRight aria-hidden className="h-3.5 w-3.5" strokeWidth={1.8} />
               </a>
             </p>
@@ -204,7 +195,7 @@ export function LabClient() {
       {running && progress && (
         <div className="mx-6 mt-4 rounded-lg border bg-card p-4">
           <div className="mb-2 flex items-center justify-between text-sm">
-            <span className="font-medium">Evaluando personas…</span>
+            <span className="font-medium">{t("evaluating")}</span>
             <span className="text-muted-foreground">
               {progress.done} / {progress.total}
             </span>
@@ -230,13 +221,13 @@ export function LabClient() {
           <EmptyState
             icon={FlaskConical}
             className="rounded-lg border border-dashed p-10"
-            title={runs.length === 0 ? "Sin corridas todavía" : "Elige una corrida"}
+            title={runs.length === 0 ? t("emptyNoRunsTitle") : t("emptyChooseTitle")}
             description={
               runs.length === 0
                 ? brainConnected
-                  ? "Corre tu primera evaluación: 6 clientes simulados conversarán con tu agente y un juez calificará cada conversación."
-                  : "Cuando conectes tu agente, aquí aparecerán sus evaluaciones."
-                : "Abre una corrida del historial para ver su reporte."
+                  ? t("emptyNoRunsConnected")
+                  : t("emptyNoRunsDisconnected")
+                : t("emptyChooseDesc")
             }
           />
         )}
@@ -256,19 +247,18 @@ function Header({
   onLaunch: () => void;
   disabled: boolean;
 }) {
+  const t = useTranslations("lab");
   return (
     <header className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3 sm:px-6 sm:py-4">
       <div>
         <h2 className="flex items-center gap-2 text-[17px] font-bold tracking-tight">
-          <FlaskConical className="h-4 w-4 text-primary" /> Laboratorio
+          <FlaskConical className="h-4 w-4 text-primary" /> {t("title")}
         </h2>
-        <p className="text-xs text-muted-foreground">
-          Sandbox interno — no envía mensajes reales
-        </p>
+        <p className="text-xs text-muted-foreground">{t("subtitle")}</p>
       </div>
       <Button onClick={onLaunch} disabled={disabled || running || launching}>
         <Play className="h-4 w-4" />
-        {running ? "Corrida en curso…" : "Correr evaluación"}
+        {running ? t("running") : t("run")}
       </Button>
     </header>
   );
@@ -283,13 +273,13 @@ function HistoryList({
   selectedRunId: string | null;
   onSelect: (id: string) => void;
 }) {
+  const t = useTranslations("lab");
+  const locale = useLocale();
   return (
     <div className="space-y-2">
-      <p className="kicker">
-        Historial
-      </p>
+      <p className="kicker">{t("history")}</p>
       {runs.length === 0 && (
-        <p className="text-xs text-muted-foreground">Sin corridas todavía.</p>
+        <p className="text-xs text-muted-foreground">{t("noRuns")}</p>
       )}
       {runs.map((run) => (
         <button
@@ -318,7 +308,7 @@ function HistoryList({
             )}
           </div>
           <p className="mt-1 text-[11px] text-muted-foreground">
-            {new Date(run.startedAt).toLocaleString("es-MX", {
+            {new Date(run.startedAt).toLocaleString(locale, {
               day: "numeric",
               month: "short",
               hour: "2-digit",
@@ -332,11 +322,12 @@ function HistoryList({
 }
 
 function ScoreBadge({ run }: { run: Run }) {
-  if (run.status === "running") return <Badge variant="secondary">En curso…</Badge>;
-  if (run.status === "failed") return <Badge variant="destructive">Fallida</Badge>;
+  const t = useTranslations("lab");
+  if (run.status === "running") return <Badge variant="secondary">{t("badgeRunning")}</Badge>;
+  if (run.status === "failed") return <Badge variant="destructive">{t("badgeFailed")}</Badge>;
   const score = run.score ?? 0;
   const variant = score >= 80 ? "success" : score >= 50 ? "warning" : "destructive";
-  return <Badge variant={variant}>Score {score}</Badge>;
+  return <Badge variant={variant}>{t("badgeScore", { score })}</Badge>;
 }
 
 function Report({
@@ -346,24 +337,25 @@ function Report({
   detail: { run: Run; cases: Case[] };
   onApplied: () => void;
 }) {
+  const t = useTranslations("lab");
   const { run, cases } = detail;
+  const verdictLabel = { verde: t("verdictVerde"), amarillo: t("verdictAmarillo"), rojo: t("verdictRojo") };
   return (
     <div className="space-y-4">
       <Card>
         <CardHeader>
           <div className="flex items-center justify-between">
-            <CardTitle>Reporte</CardTitle>
+            <CardTitle>{t("report")}</CardTitle>
             <ScoreBadge run={run} />
           </div>
           {run.status === "failed" && (
             <p className="text-sm text-destructive">
-              La corrida falló: {run.error ?? "error desconocido"}. Vuelve a
-              intentarlo.
+              {t("runFailed", { error: run.error ?? t("runFailedUnknown") })}
             </p>
           )}
           {run.status === "done" && run.error && (
             <p className="text-sm text-warning-text">
-              Sin respuesta del agente: {run.error}
+              {t("noAgentResponse", { error: run.error })}
             </p>
           )}
         </CardHeader>
@@ -375,20 +367,18 @@ function Report({
                   <p className="text-2xl font-bold">
                     {cases.filter((c) => c.veredicto === v).length}
                   </p>
-                  <p className="capitalize text-muted-foreground">{v}s</p>
+                  <p className="text-muted-foreground">{verdictLabel[v]}</p>
                 </div>
               ))}
             </div>
             {cases.some((c) => c.status === "judge_failed") && (
               <p className="mt-3 text-xs text-warning-text">
-                {cases.filter((c) => c.status === "judge_failed").length} caso(s) sin
-                veredicto (el juez no respondió válido); excluidos del score.
+                {t("judgeFailed", { n: cases.filter((c) => c.status === "judge_failed").length })}
               </p>
             )}
             {cases.some((c) => c.status === "agent_failed") && (
               <p className="mt-3 text-xs text-warning-text">
-                {cases.filter((c) => c.status === "agent_failed").length} caso(s) sin
-                respuesta del agente; excluidos del score.
+                {t("agentFailed", { n: cases.filter((c) => c.status === "agent_failed").length })}
               </p>
             )}
           </CardContent>
@@ -403,6 +393,7 @@ function Report({
 }
 
 function CaseCard({ testCase, onApplied }: { testCase: Case; onApplied: () => void }) {
+  const t = useTranslations("lab");
   const [open, setOpen] = useState(false);
   const c = testCase;
   const icon =
@@ -427,14 +418,14 @@ function CaseCard({ testCase, onApplied }: { testCase: Case; onApplied: () => vo
             {icon}
             {c.personaLabel}
             {c.status === "judge_failed" && (
-              <Badge variant="secondary">sin veredicto</Badge>
+              <Badge variant="secondary">{t("badgeNoVerdict")}</Badge>
             )}
             {c.status === "agent_failed" && (
-              <Badge variant="secondary">el agente no contestó</Badge>
+              <Badge variant="secondary">{t("badgeAgentSilent")}</Badge>
             )}
           </span>
           <span className="flex items-center gap-2 text-xs text-muted-foreground">
-            {c.hallazgos.length > 0 && `${c.hallazgos.length} hallazgo(s)`}
+            {c.hallazgos.length > 0 && t("findingsCount", { n: c.hallazgos.length })}
             {open ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
           </span>
         </button>
@@ -445,29 +436,27 @@ function CaseCard({ testCase, onApplied }: { testCase: Case; onApplied: () => vo
             <HallazgoCard key={i} hallazgo={h} caseId={c.id} index={i} onApplied={onApplied} />
           ))}
           <div className="rounded-md border bg-background p-3">
-            <p className="mb-2 kicker">
-              Transcript
-            </p>
+            <p className="mb-2 kicker">{t("transcript")}</p>
             <div className="space-y-1.5 text-sm">
-              {c.transcript.map((t, i) => (
+              {c.transcript.map((tr, i) => (
                 <p key={i}>
                   <span
                     className={
-                      t.role === "cliente"
+                      tr.role === "cliente"
                         ? "text-info"
-                        : t.role === "sistema"
+                        : tr.role === "sistema"
                           ? "text-muted-foreground"
                           : "text-primary"
                     }
                   >
-                    {t.role === "cliente"
-                      ? "Cliente"
-                      : t.role === "sistema"
-                        ? "Sistema"
-                        : "Agente"}
+                    {tr.role === "cliente"
+                      ? t("roleCliente")
+                      : tr.role === "sistema"
+                        ? t("roleSistema")
+                        : t("roleAgente")}
                     :
                   </span>{" "}
-                  {t.text}
+                  {tr.text}
                 </p>
               ))}
             </div>
@@ -489,6 +478,7 @@ function HallazgoCard({
   index: number;
   onApplied: () => void;
 }) {
+  const t = useTranslations("lab");
   const [editing, setEditing] = useState(false);
   const [pregunta, setPregunta] = useState(hallazgo.sugerencia?.pregunta ?? "");
   const [respuesta, setRespuesta] = useState(hallazgo.sugerencia?.respuesta ?? "");
@@ -513,24 +503,22 @@ function HallazgoCard({
   return (
     <div className="rounded-md border border-warning-soft bg-warning-tint p-3">
       <div className="flex items-center justify-between">
-        <Badge variant="warning">{TIPO_LABELS[hallazgo.tipo]}</Badge>
+        <Badge variant="warning">{t(`tipo.${hallazgo.tipo}`)}</Badge>
         {hallazgo.sugerencia && !applied && !editing && (
           <Button size="sm" variant="outline" onClick={() => setEditing(true)}>
-            Agregar al conocimiento
+            {t("addToKb")}
           </Button>
         )}
-        {applied && (
-          <span className="text-xs text-success">Agregado al conocimiento ✓</span>
-        )}
+        {applied && <span className="text-xs text-success">{t("addedToKb")}</span>}
       </div>
       <p className="mt-2 text-sm text-muted-foreground">
-        <span className="font-medium text-foreground">Evidencia:</span>{" "}
+        <span className="font-medium text-foreground">{t("evidence")}</span>{" "}
         {hallazgo.evidencia}
       </p>
       {editing && hallazgo.sugerencia && (
         <div className="mt-3 space-y-2 rounded-md border bg-card p-3">
           <div className="space-y-1">
-            <Label htmlFor={`sug-q-${caseId}-${index}`}>Pregunta</Label>
+            <Label htmlFor={`sug-q-${caseId}-${index}`}>{t("question")}</Label>
             <Input
               id={`sug-q-${caseId}-${index}`}
               value={pregunta}
@@ -538,7 +526,7 @@ function HallazgoCard({
             />
           </div>
           <div className="space-y-1">
-            <Label htmlFor={`sug-a-${caseId}-${index}`}>Respuesta</Label>
+            <Label htmlFor={`sug-a-${caseId}-${index}`}>{t("answer")}</Label>
             <Textarea
               id={`sug-a-${caseId}-${index}`}
               rows={3}
@@ -552,10 +540,10 @@ function HallazgoCard({
               onClick={() => void apply()}
               disabled={saving || !pregunta.trim() || !respuesta.trim()}
             >
-              {saving ? "Guardando…" : "Guardar en el KB"}
+              {saving ? t("saving") : t("saveToKb")}
             </Button>
             <Button size="sm" variant="ghost" onClick={() => setEditing(false)}>
-              Cancelar
+              {t("cancel")}
             </Button>
           </div>
         </div>
