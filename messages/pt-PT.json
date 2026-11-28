@@ -729,6 +729,28 @@
       "copiedM": "Copiado ✓",
       "sigActive": "Verificação de assinatura ativa (META_APP_SECRET configurado): cada evento é validado com x-hub-signature-256.",
       "sigInactive": "Sem App Secret configurado: o webhook fica protegido pelo URL secreto (normal em modo agência). Para a camada extra de assinatura, adiciona META_APP_SECRET à instância."
+    },
+    "apiDocs": {
+      "backToKeys": "← Voltar às chaves",
+      "title": "Documentação da API",
+      "baseLabel": "URL base deste negócio: ",
+      "versionSep": " · versão {v} · ",
+      "openApi": "OpenAPI (JSON)",
+      "importNote": " para importar no Postman, n8n ou um agente.",
+      "routes": "Rotas",
+      "parameters": "Parâmetros",
+      "inPath": "na rota",
+      "inQuery": "no URL",
+      "bodyJson": "Corpo JSON",
+      "oneOfSuffix": " (uma destas formas)",
+      "responses": "Respostas",
+      "errorShape": "Erro: { error: { code, message } }",
+      "example": "Exemplo",
+      "maxChars": "máx. {n} caracteres",
+      "min": "mín. {n}",
+      "max": "máx. {n}",
+      "pattern": "padrão {p}",
+      "noKey": "sem chave"
     }
   },
   "inbox": {
