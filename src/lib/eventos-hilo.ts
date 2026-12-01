@@ -12,42 +12,46 @@ export type EventoHiloDto = {
 };
 
 /**
- * Por qué la IA dejó de contestar, con las palabras del panel del contacto.
- * `hostilidad` faltaba allá: se agrega aquí y el panel lo usa.
+ * El texto de un evento se arma con el idioma del negocio: estos componedores
+ * reciben un traductor (de `next-intl`, con claves completas) para que el hilo
+ * salga en el idioma de la instancia. Puros y probables con un traductor falso.
  */
-export const HANDOFF_LABELS: Record<string, string> = {
-  cliente: "El cliente pidió un humano",
-  modelo: "El agente decidió escalar",
-  error: "Error del proveedor de IA",
-  ventana: "Ventana de 24h cerrada",
-  hostilidad: "El cliente se puso agresivo y el agente se retiró",
-  manual_reply: "Respondió una persona del equipo — IA en pausa",
-};
+export type Traductor = (key: string, values?: Record<string, string | number>) => string;
+
+/** Los motivos de traspaso que el panel del contacto sabe nombrar. */
+const MOTIVOS_TRASPASO = ["cliente", "modelo", "error", "ventana", "hostilidad", "manual_reply"];
 
 /** D1 — «Pasó a Interesado · por Ana», «Entró al embudo en Nuevo»… */
-export function textoEventoEtapa(e: {
-  fromStageName: string | null;
-  toStageName: string;
-  lossReason: LossReason | string | null;
-  source: StageChangeSource | string;
-  actorNombre: string | null;
-}): string {
-  const base = e.fromStageName === null ? `Entró al embudo en ${e.toStageName}` : `Pasó a ${e.toStageName}`;
+export function textoEventoEtapa(
+  e: {
+    fromStageName: string | null;
+    toStageName: string;
+    lossReason: LossReason | string | null;
+    source: StageChangeSource | string;
+    actorNombre: string | null;
+  },
+  t: Traductor
+): string {
+  const base =
+    e.fromStageName === null
+      ? t("threadEvents.enteredFunnel", { stage: e.toStageName })
+      : t("threadEvents.movedTo", { stage: e.toStageName });
   const motivo =
     e.lossReason && e.lossReason in LOSS_REASON_LABEL
-      ? ` · ${LOSS_REASON_LABEL[e.lossReason as LossReason]}`
+      ? ` · ${t(`pipeline.loss.reason.${e.lossReason}`)}`
       : "";
   const quien = e.actorNombre
-    ? ` · por ${e.actorNombre}`
+    ? t("threadEvents.byActor", { actor: e.actorNombre })
     : e.source === "bot"
-      ? " · por el agente"
+      ? t("threadEvents.byAgent")
       : "";
   return `${base}${motivo}${quien}`;
 }
 
 /** D1 — «La IA se pausó: el cliente pidió un humano». */
-export function textoTraspaso(motivo: string | null): string {
-  const etiqueta = motivo ? HANDOFF_LABELS[motivo] : undefined;
-  if (!etiqueta) return "La IA se pausó";
-  return `La IA se pausó: ${etiqueta.charAt(0).toLowerCase()}${etiqueta.slice(1)}`;
+export function textoTraspaso(motivo: string | null, t: Traductor): string {
+  if (!motivo || !MOTIVOS_TRASPASO.includes(motivo)) return t("threadEvents.aiPaused");
+  const etiqueta = t(`inbox.contactPanel.handoff.${motivo}`);
+  const minuscula = `${etiqueta.charAt(0).toLowerCase()}${etiqueta.slice(1)}`;
+  return t("threadEvents.aiPausedReason", { reason: minuscula });
 }

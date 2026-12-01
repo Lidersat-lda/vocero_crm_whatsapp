@@ -105,6 +105,7 @@ export function AppNav({
   const pathname = usePathname();
   const router = useRouter();
   const t = useTranslations("nav");
+  const tMedia = useTranslations("media");
   const kickerLabel = kicker ?? t("kickerCrm");
   const [unread, setUnread] = useState(0);
   // 045 — Chats con algo sin leer: es lo que WhatsApp cuenta en la pestaña.
@@ -181,7 +182,7 @@ export function AppNav({
       if (conv) {
         void mostrarAvisoSistema({
           titulo: conv.contact.name,
-          cuerpo: cuerpoAviso(m),
+          cuerpo: cuerpoAviso(m, tMedia),
           tag: conversationId,
           url: urlDeConversacion(conversationId),
           icono: appIconHref(branding, 192),

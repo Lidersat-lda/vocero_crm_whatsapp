@@ -1,20 +1,17 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Pin, PinOff } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-/** 070 — Texto de la acción, igual en la fila y en la cabecera. */
-export function etiquetaFijar(pinned: boolean) {
-  return pinned ? "Desfijar chat" : "Fijar chat";
-}
-
 /** Chincheta junto a la hora de un chat fijado. */
 export function PinMark({ pinned }: { pinned: boolean }) {
+  const t = useTranslations("inbox.pin");
   if (!pinned) return null;
   return (
     <Pin
       data-fijado
-      aria-label="Chat fijado"
+      aria-label={t("pinned")}
       className="h-3 w-3 shrink-0 rotate-45 fill-current text-text-3"
       strokeWidth={1.8}
     />
@@ -33,7 +30,8 @@ export function PinRowButton({
   pinned: boolean;
   onToggle: () => void;
 }) {
-  const label = etiquetaFijar(pinned);
+  const t = useTranslations("inbox.pin");
+  const label = pinned ? t("unpin") : t("pin");
   return (
     <button
       type="button"
@@ -66,7 +64,8 @@ export function PinHeaderButton({
   pinned: boolean;
   onToggle: () => void;
 }) {
-  const label = etiquetaFijar(pinned);
+  const t = useTranslations("inbox.pin");
+  const label = pinned ? t("unpin") : t("pin");
   return (
     <button
       type="button"
@@ -82,7 +81,7 @@ export function PinHeaderButton({
       ) : (
         <Pin className="h-3.5 w-3.5" strokeWidth={1.8} />
       )}
-      <span className="max-sm:sr-only">{pinned ? "Desfijar" : "Fijar"}</span>
+      <span className="max-sm:sr-only">{pinned ? t("unpinShort") : t("pinShort")}</span>
     </button>
   );
 }

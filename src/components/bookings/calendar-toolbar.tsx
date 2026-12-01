@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import { useTranslations } from "next-intl";
 import { ChevronDown, ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { MAX_RANGE_DAYS, type CalendarView } from "@/lib/time/calendar";
 import { Button } from "@/components/ui/button";
@@ -13,19 +14,8 @@ import { cn } from "@/lib/utils";
  * como la lista de reuniones de Zoom.
  */
 
-const VIEW_LABEL: Record<CalendarView, string> = {
-  dia: "Día",
-  semana: "Semana",
-  mes: "Mes",
-  lista: "Lista",
-};
-
-const PERIOD: Record<CalendarView, string> = {
-  dia: "día",
-  semana: "semana",
-  mes: "mes",
-  lista: "rango",
-};
+const VIEW_ORDER: CalendarView[] = ["dia", "semana", "mes", "lista"];
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export function CalendarToolbar({
   view,
@@ -52,20 +42,23 @@ export function CalendarToolbar({
   onListRange: (from: string, to: string) => void;
   onBlock: () => void;
 }) {
+  const t = useTranslations("bookings.toolbar");
   const picker = useRef<HTMLInputElement>(null);
+  const viewLabel = (v: CalendarView) => t(`view${cap(v)}`);
+  const periodLabel = (v: CalendarView) => t(`period${cap(v)}`);
 
   return (
     <header className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b px-4 py-3 sm:px-6">
-      <h2 className="mr-1 text-[17px] font-bold tracking-tight">Citas</h2>
+      <h2 className="mr-1 text-[17px] font-bold tracking-tight">{t("title")}</h2>
 
       <div className="flex items-center gap-1">
         <Button variant="outline" size="sm" onClick={onToday}>
-          Hoy
+          {t("today")}
         </Button>
-        <NavButton label={`${PERIOD[view]} anterior`} onClick={() => onShift(-1)}>
+        <NavButton label={t("prevPeriod", { period: periodLabel(view) })} onClick={() => onShift(-1)}>
           <ChevronLeft className="h-4 w-4" />
         </NavButton>
-        <NavButton label={`${PERIOD[view]} siguiente`} onClick={() => onShift(1)}>
+        <NavButton label={t("nextPeriod", { period: periodLabel(view) })} onClick={() => onShift(1)}>
           <ChevronRight className="h-4 w-4" />
         </NavButton>
       </div>
@@ -73,7 +66,7 @@ export function CalendarToolbar({
       {view === "lista" ? (
         <div className="flex flex-wrap items-center gap-1.5 text-sm">
           <label className="sr-only" htmlFor="lista-desde">
-            Desde
+            {t("from")}
           </label>
           <input
             id="lista-desde"
@@ -82,9 +75,9 @@ export function CalendarToolbar({
             onChange={(e) => e.target.value && onListRange(e.target.value, listTo)}
             className="h-8 rounded-md border border-input bg-background px-2 text-sm focus-visible:border-brand focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-brand-soft"
           />
-          <span className="text-text-3">al</span>
+          <span className="text-text-3">{t("toSep")}</span>
           <label className="sr-only" htmlFor="lista-hasta">
-            Hasta
+            {t("to")}
           </label>
           <input
             id="lista-hasta"
@@ -92,7 +85,7 @@ export function CalendarToolbar({
             value={listTo}
             min={anchor}
             onChange={(e) => e.target.value && onListRange(anchor, e.target.value)}
-            title={`Hasta ${MAX_RANGE_DAYS} días`}
+            title={t("maxRangeTitle", { days: MAX_RANGE_DAYS })}
             className="h-8 rounded-md border border-input bg-background px-2 text-sm focus-visible:border-brand focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-brand-soft"
           />
         </div>
@@ -110,7 +103,7 @@ export function CalendarToolbar({
               }
             }}
             className="flex items-center gap-1 rounded-md px-1.5 py-1 text-[17px] font-semibold tracking-tight hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-soft"
-            aria-label={`${label}. Elegir otra fecha`}
+            aria-label={t("pickDate", { label })}
           >
             {label}
             <ChevronDown className="h-4 w-4 text-text-3" />
@@ -130,12 +123,12 @@ export function CalendarToolbar({
       )}
 
       {loading && (
-        <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-border-strong border-t-brand" aria-label="Cargando" />
+        <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-border-strong border-t-brand" aria-label={t("loading")} />
       )}
 
       <div className="ml-auto flex items-center gap-2">
-        <div role="group" aria-label="Vista" className="inline-flex rounded-full border bg-secondary p-0.5">
-          {(Object.keys(VIEW_LABEL) as CalendarView[]).map((v) => (
+        <div role="group" aria-label={t("viewGroup")} className="inline-flex rounded-full border bg-secondary p-0.5">
+          {VIEW_ORDER.map((v) => (
             <button
               key={v}
               type="button"
@@ -146,13 +139,13 @@ export function CalendarToolbar({
                 view === v ? "bg-background text-foreground shadow-sm" : "text-text-3 hover:text-foreground"
               )}
             >
-              {VIEW_LABEL[v]}
+              {viewLabel(v)}
             </button>
           ))}
         </div>
-        <Button size="sm" onClick={onBlock} aria-label="Bloquear horario">
+        <Button size="sm" onClick={onBlock} aria-label={t("block")}>
           <Plus className="h-4 w-4" />
-          <span className="hidden sm:inline">Bloquear horario</span>
+          <span className="hidden sm:inline">{t("block")}</span>
         </Button>
       </div>
     </header>

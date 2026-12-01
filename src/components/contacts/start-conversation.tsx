@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { Send } from "lucide-react";
 import type { TemplateDto } from "@/lib/types";
@@ -29,6 +30,8 @@ export function StartConversation({
   contactId: string;
   onStarted: (conversationId: string) => void;
 }) {
+  const t = useTranslations("contacts.start");
+  const tc = useTranslations("common");
   const [templates, setTemplates] = useState<TemplateDto[] | null>(null);
   const [templateId, setTemplateId] = useState("");
   const [vars, setVars] = useState<string[]>([]);
@@ -40,13 +43,13 @@ export function StartConversation({
       const res = await fetch("/api/templates").catch(() => null);
       if (!res?.ok) return setTemplates([]);
       const data = (await res.json()) as { templates: TemplateDto[] };
-      const aprobadas = data.templates.filter((t) => t.status === "approved");
+      const aprobadas = data.templates.filter((tpl) => tpl.status === "approved");
       setTemplates(aprobadas);
       setTemplateId(aprobadas[0]?.id ?? "");
     })();
   }, []);
 
-  const elegida = templates?.find((t) => t.id === templateId) ?? null;
+  const elegida = templates?.find((tpl) => tpl.id === templateId) ?? null;
   const nVars = elegida ? countVariables(elegida.body) : 0;
 
   async function enviar() {
@@ -67,27 +70,25 @@ export function StartConversation({
     if (!res?.ok) {
       // El fallo de Meta se explica aquí mismo (plantilla en pausa, número
       // que no la recibe…) en vez de perderse.
-      setError(data?.error?.message ?? "No se pudo iniciar la conversación");
+      setError(data?.error?.message ?? t("sendError"));
       return;
     }
     onStarted(data?.conversationId ?? "");
   }
 
   if (templates === null) {
-    return <p className="text-xs text-text-3">Cargando plantillas…</p>;
+    return <p className="text-xs text-text-3">{t("loading")}</p>;
   }
 
   if (templates.length === 0) {
     return (
       <div className="rounded-md border border-dashed bg-subtle px-3 py-2.5">
         <p className="text-[13px]">
-          Esta persona nunca te ha escrito, así que WhatsApp solo permite
-          contactarla con una <strong>plantilla aprobada</strong>, y todavía no
-          tienes ninguna.
+          {t("noTemplatesBefore")}<strong>{t("noTemplatesBold")}</strong>{t("noTemplatesAfter")}
         </p>
         <Link href="/settings/templates">
           <Button size="sm" variant="secondary" className="mt-2">
-            Ir a plantillas
+            {t("goTemplates")}
           </Button>
         </Link>
       </div>
@@ -96,21 +97,19 @@ export function StartConversation({
 
   return (
     <div className="space-y-2">
-      <p className="text-xs text-text-3">
-        Nunca te ha escrito: para iniciar hay que usar una plantilla aprobada.
-      </p>
+      <p className="text-xs text-text-3">{t("intro")}</p>
       <select
         value={templateId}
         onChange={(e) => {
           setTemplateId(e.target.value);
           setVars([]);
         }}
-        aria-label="Plantilla para iniciar"
+        aria-label={t("selectLabel")}
         className="h-9 w-full rounded-md border border-input bg-card px-2 text-sm"
       >
-        {templates.map((t) => (
-          <option key={t.id} value={t.id}>
-            {t.name} ({t.language})
+        {templates.map((tpl) => (
+          <option key={tpl.id} value={tpl.id}>
+            {tpl.name} ({tpl.language})
           </option>
         ))}
       </select>
@@ -125,8 +124,8 @@ export function StartConversation({
         <Input
           key={i}
           value={vars[i] ?? ""}
-          aria-label={`Valor de la variable ${i + 1}`}
-          placeholder={`Valor de {{${i + 1}}}`}
+          aria-label={t("varLabel", { n: i + 1 })}
+          placeholder={t("varPlaceholder", { ref: `{{${i + 1}}}` })}
           onChange={(e) => {
             const next = [...vars];
             next[i] = e.target.value;
@@ -141,7 +140,7 @@ export function StartConversation({
         onClick={() => void enviar()}
       >
         <Send className="mr-1.5 h-3.5 w-3.5" strokeWidth={1.7} />
-        {enviando ? "Enviando…" : "Iniciar conversación"}
+        {enviando ? tc("sending") : t("start")}
       </Button>
       {error && <p className="text-xs text-danger-text">{error}</p>}
     </div>

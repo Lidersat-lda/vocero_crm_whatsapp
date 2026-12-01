@@ -233,7 +233,8 @@ describe("escala y etiquetas de la serie", () => {
   });
 
   it("fechas cortas en español", () => {
-    expect(etiqueta("2026-08-13")).toBe("13 ago");
-    expect(etiqueta("2026-01")).toBe("ene 26");
+    const meses = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+    expect(etiqueta("2026-08-13", meses)).toBe("13 ago");
+    expect(etiqueta("2026-01", meses)).toBe("ene 26");
   });
 });

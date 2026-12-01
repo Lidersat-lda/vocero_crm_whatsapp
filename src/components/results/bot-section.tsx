@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { BotBlockDto } from "@/lib/analytics";
 import { BarChart } from "./bar-chart";
 import { Rate, Section, Subhead } from "./section";
@@ -22,32 +23,29 @@ export function BotSection({
   /** 015 — Sin la bandera AGENDA no se habla de citas en ningún lado. */
   agenda: boolean;
 }) {
+  const t = useTranslations("results.bot");
   return (
     <Section
       id="agente"
-      title="El agente"
-      hint={
-        agenda
-          ? "Si contesta, qué tan rápido, cuándo pasa a un humano y cómo salen las citas."
-          : "Si contesta, qué tan rápido y cuándo pasa la conversación a un humano."
-      }
+      title={t("title")}
+      hint={agenda ? t("hintAgenda") : t("hintNoAgenda")}
       loading={loading}
       error={error}
       hasData={!!data}
       empty={!!data?.empty}
-      emptyText="Todavía no hay conversaciones en este periodo."
+      emptyText={t("empty")}
     >
       {data && (
         <div className="space-y-6">
           <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
-            <StatCard label="Conversaciones nuevas" value={String(data.conversations)} />
+            <StatCard label={t("statNew")} value={String(data.conversations)} />
             <RateCard
-              label="Contestó el agente"
+              label={t("rateReplied")}
               rate={data.aiReplyRate}
-              unit="con mensaje del cliente"
+              unit={t("unitWithClientMsg")}
             />
             <StatCard
-              label="Primera respuesta"
+              label={t("statFirstResponse")}
               value={
                 data.firstResponseSeconds === null
                   ? "—"
@@ -55,36 +53,36 @@ export function BotSection({
               }
               hint={
                 data.firstResponseSample === 0
-                  ? "el agente aún no ha contestado a nadie"
-                  : `mediana de ${data.firstResponseSample} conversaciones`
+                  ? t("firstNone")
+                  : t("firstMedian", { n: data.firstResponseSample })
               }
             />
             <RateCard
-              label="Pasaron a un humano"
+              label={t("rateHandoff")}
               rate={data.handoffRate}
-              unit="conversaciones"
+              unit={t("unitConversations")}
             />
           </div>
 
           {agenda && data.sessions && (
             <div>
-              <Subhead>Citas del periodo</Subhead>
+              <Subhead>{t("appointments")}</Subhead>
               {data.sessions.booked === 0 ? (
-                <p className="text-sm text-text-3">Ninguna cita cae en este periodo.</p>
+                <p className="text-sm text-text-3">{t("noAppointments")}</p>
               ) : (
                 <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-5">
                   <StatCard
-                    label="Citas"
+                    label={t("statAppointments")}
                     value={String(data.sessions.booked)}
-                    hint={pendientes(data.sessions)}
+                    hint={pendientes(data.sessions, t)}
                   />
-                  <StatCard label="Realizadas" value={String(data.sessions.done)} />
-                  <StatCard label="No llegaron" value={String(data.sessions.noShow)} />
-                  <StatCard label="Canceladas" value={String(data.sessions.cancelled)} />
+                  <StatCard label={t("statDone")} value={String(data.sessions.done)} />
+                  <StatCard label={t("statNoShow")} value={String(data.sessions.noShow)} />
+                  <StatCard label={t("statCancelled")} value={String(data.sessions.cancelled)} />
                   <RateCard
-                    label="Asistencia"
+                    label={t("rateAttendance")}
                     rate={data.sessions.showRate}
-                    unit="con desenlace"
+                    unit={t("unitWithOutcome")}
                   />
                 </div>
               )}
@@ -93,32 +91,27 @@ export function BotSection({
 
           <div className="grid gap-6 lg:grid-cols-2">
             <div>
-              <Subhead>Por qué pasó a un humano</Subhead>
-              <BarChart
-                items={data.handoffs}
-                emptyText="Ninguna conversación del periodo pasó a un humano."
-              />
+              <Subhead>{t("whyHandoff")}</Subhead>
+              <BarChart items={data.handoffs} emptyText={t("handoffEmpty")} />
             </div>
 
             <div>
-              <Subhead>Ficha del prospecto</Subhead>
+              <Subhead>{t("ficha")}</Subhead>
               {data.fichaCoverage === null ? (
                 // `null` NO es 0 %: es que el agente de esta instancia no escribe
                 // ficha. Enseñar 0 % sería acusarlo de no hacer algo que nunca se
                 // le pidió.
                 <p className="text-sm text-text-3">
-                  Nadie está llenando la ficha de los prospectos. La escribe un cerebro
-                  externo (<code className="font-mono text-xs">PUT /api/bot/ficha</code>) o
-                  tu equipo desde el panel de la conversación.
+                  {t.rich("fichaNull", {
+                    code: (chunks) => <code className="font-mono text-xs">{chunks}</code>,
+                  })}
                 </p>
               ) : (
                 <>
                   <p className="text-sm">
-                    <Rate rate={data.fichaCoverage} unit="contactos nuevos" />
+                    <Rate rate={data.fichaCoverage} unit={t("unitNewContacts")} />
                   </p>
-                  <p className="mt-1 text-xs text-text-3">
-                    De los contactos que llegaron en este periodo, a cuántos les sacó datos.
-                  </p>
+                  <p className="mt-1 text-xs text-text-3">{t("fichaHint")}</p>
                 </>
               )}
             </div>
@@ -130,10 +123,13 @@ export function BotSection({
 }
 
 /** Las citas del periodo que todavía no tienen desenlace (siguen agendadas). */
-function pendientes(s: NonNullable<BotBlockDto["sessions"]>): string | undefined {
+function pendientes(
+  s: NonNullable<BotBlockDto["sessions"]>,
+  t: ReturnType<typeof useTranslations<"results.bot">>
+): string | undefined {
   const n = s.booked - s.done - s.noShow - s.cancelled;
   if (n <= 0) return undefined;
-  return n === 1 ? "1 sin desenlace todavía" : `${n} sin desenlace todavía`;
+  return t("pending", { n });
 }
 
 /** Segundos en algo que se lee de un vistazo. */

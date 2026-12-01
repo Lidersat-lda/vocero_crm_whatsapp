@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import type {
   AdsBlockDto,
   BotBlockDto,
@@ -26,7 +27,8 @@ const inicial = <T,>(): Block<T> => ({ data: null, loading: true, error: null })
 async function cargar<T>(
   url: string,
   set: (update: (prev: Block<T>) => Block<T>) => void,
-  signal: AbortSignal
+  signal: AbortSignal,
+  errores: { net: string; calc: string }
 ): Promise<void> {
   set((prev) => ({ ...prev, loading: true, error: null }));
   let res: Response;
@@ -34,7 +36,7 @@ async function cargar<T>(
     res = await fetch(url, { signal });
   } catch {
     if (signal.aborted) return;
-    set(() => ({ data: null, loading: false, error: "No se pudo cargar. Revisa tu conexión." }));
+    set(() => ({ data: null, loading: false, error: errores.net }));
     return;
   }
   const body = (await res.json().catch(() => null)) as
@@ -45,7 +47,7 @@ async function cargar<T>(
     set(() => ({
       data: null,
       loading: false,
-      error: body?.error?.message ?? "No se pudo calcular este bloque.",
+      error: body?.error?.message ?? errores.calc,
     }));
     return;
   }
@@ -72,6 +74,8 @@ export function ResultsClient({
   today: string;
   timezone: string;
 }) {
+  const t = useTranslations("results.client");
+  const errores = { net: t("netError"), calc: t("calcError") };
   const [range, setRange] = useState<Range>(() => defaultRange(today));
   const [sales, setSales] = useState<Block<SalesBlockDto>>(inicial);
   const [ads, setAds] = useState<Block<AdsBlockDto>>(inicial);
@@ -81,26 +85,28 @@ export function ResultsClient({
   useEffect(() => {
     const ctl = new AbortController();
     const q = `from=${range.from}&to=${range.to}`;
-    void cargar(`/api/analytics/sales?${q}`, setSales, ctl.signal);
-    void cargar(`/api/analytics/ads?${q}`, setAds, ctl.signal);
-    void cargar(`/api/analytics/bot?${q}`, setBot, ctl.signal);
+    void cargar(`/api/analytics/sales?${q}`, setSales, ctl.signal, errores);
+    void cargar(`/api/analytics/ads?${q}`, setAds, ctl.signal, errores);
+    void cargar(`/api/analytics/bot?${q}`, setBot, ctl.signal, errores);
     return () => ctl.abort();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [range]);
 
   // La higiene describe el AHORA: no depende del rango elegido.
   useEffect(() => {
     const ctl = new AbortController();
-    void cargar("/api/analytics/hygiene", setHygiene, ctl.signal);
+    void cargar("/api/analytics/hygiene", setHygiene, ctl.signal, errores);
     return () => ctl.abort();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
     <div className="flex h-full flex-col">
       <header className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3 sm:px-6 sm:py-4">
         <div className="min-w-0">
-          <h2 className="text-[17px] font-bold tracking-tight">Resultados</h2>
+          <h2 className="text-[17px] font-bold tracking-tight">{t("title")}</h2>
           <p className="text-xs text-text-3">
-            Ventas, el trabajo del agente, de dónde llegan y qué se está cayendo.
+            {t("subtitle")}
           </p>
         </div>
         <RangePicker value={range} onChange={setRange} today={today} timezone={timezone} />

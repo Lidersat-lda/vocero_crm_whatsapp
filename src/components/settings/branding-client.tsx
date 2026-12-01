@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { Inbox } from "lucide-react";
 import {
@@ -54,6 +55,8 @@ export function BrandingClient({
    */
   favicon?: Branding["favicon"];
 }) {
+  const t = useTranslations("settings.branding");
+  const tc = useTranslations("common");
   const router = useRouter();
   const mode = useResolvedTheme();
   const [name, setName] = useState("");
@@ -99,7 +102,7 @@ export function BrandingClient({
       const data = (await res?.json().catch(() => null)) as {
         error?: { message?: string };
       } | null;
-      setError(data?.error?.message ?? "No se pudo guardar");
+      setError(data?.error?.message ?? t("saveError"));
       return;
     }
     setSaved(true);
@@ -107,21 +110,20 @@ export function BrandingClient({
     router.refresh();
   }
 
-  if (!loaded) return <p className="text-sm text-text-3">Cargando…</p>;
+  if (!loaded) return <p className="text-sm text-text-3">{tc("loading")}</p>;
 
   return (
     <div className="max-w-2xl space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle>Marca del CRM</CardTitle>
+          <CardTitle>{t("title")}</CardTitle>
           <CardDescription>
-            Este CRM es tuyo: ponle el nombre de tu negocio y tu color. Se
-            reflejan en toda la interfaz y en la pantalla de inicio de sesión.
+            {t("description")}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-5">
           <div className="space-y-1.5">
-            <Label htmlFor="brand-name">Nombre</Label>
+            <Label htmlFor="brand-name">{t("name")}</Label>
             <Input
               id="brand-name"
               maxLength={30}
@@ -133,7 +135,7 @@ export function BrandingClient({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="brand-currency">Moneda del negocio</Label>
+            <Label htmlFor="brand-currency">{t("currency")}</Label>
             <select
               id="brand-currency"
               value={currency}
@@ -151,13 +153,12 @@ export function BrandingClient({
               ))}
             </select>
             <p className="text-xs text-text-3">
-              Es la única que el Pipeline suma. Los montos capturados en otra
-              moneda se muestran, pero quedan fuera del total de su columna.
+              {t("currencyHint")}
             </p>
           </div>
 
           <div className="space-y-2">
-            <Label>Color de acento</Label>
+            <Label>{t("accentColor")}</Label>
             <div className="flex flex-wrap items-center gap-2">
               {Object.entries(ACCENT_PRESETS).map(([hex, preset]) => (
                 <button
@@ -191,12 +192,11 @@ export function BrandingClient({
                   onChange={(e) => setAccent(e.target.value)}
                   className="h-4 w-4 cursor-pointer appearance-none border-0 bg-transparent p-0"
                 />
-                Personalizado
+                {t("custom")}
               </label>
             </div>
             <p className="text-xs text-text-3">
-              Con un color personalizado, los tonos derivados (hover, fondos
-              suaves) se calculan solos y se ajusta el contraste.
+              {t("customHint")}
             </p>
           </div>
 
@@ -205,7 +205,7 @@ export function BrandingClient({
               misma clase (`nav-dark`) y el mismo renglón activo que la de
               verdad; a la derecha la página en el tema activo, con su botón. */}
           <div
-            aria-label="Vista previa de la marca"
+            aria-label={t("previewLabel")}
             className="flex flex-col overflow-hidden rounded-md border border-border-strong sm:flex-row"
           >
             <div
@@ -220,7 +220,7 @@ export function BrandingClient({
               </div>
               <span className={cn(navItemClass(true), "mt-3")}>
                 <Inbox className="h-[17px] w-[17px] text-brand" strokeWidth={1.8} />
-                <span className="flex-1">Bandeja</span>
+                <span className="flex-1">{t("inbox")}</span>
               </span>
             </div>
             <div
@@ -228,15 +228,15 @@ export function BrandingClient({
               style={accentVars(previewSet)}
             >
               <span className="rounded-full bg-brand px-3.5 py-1.5 text-xs font-semibold text-brand-fg shadow-sm">
-                Botón de ejemplo
+                {t("sampleButton")}
               </span>
             </div>
           </div>
 
           {error && <p className="text-sm text-destructive">{error}</p>}
-          {saved && <p className="text-sm" style={{ color: previewSet.text }}>Marca guardada ✓</p>}
+          {saved && <p className="text-sm" style={{ color: previewSet.text }}>{t("saved")}</p>}
           <Button disabled={saving || !name.trim()} onClick={() => void save()}>
-            {saving ? "Guardando…" : "Guardar marca"}
+            {saving ? tc("saving") : t("saveBrand")}
           </Button>
         </CardContent>
       </Card>

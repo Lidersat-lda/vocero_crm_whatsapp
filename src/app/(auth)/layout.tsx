@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { isVoceroName } from "@/lib/brand";
 import { DEFAULT_BRANDING } from "@/lib/branding";
 import { getBranding } from "@/server/branding";
@@ -16,6 +17,7 @@ export default async function AuthLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   const branding = await getBranding().catch(() => DEFAULT_BRANDING);
   const vocero = isVoceroName(branding.name);
+  const t = await getTranslations("auth");
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-subtle p-4">
       <div className="brand-grid absolute inset-0" aria-hidden />
@@ -27,7 +29,7 @@ export default async function AuthLayout({
           <BrandLogo branding={branding} size="lg" />
           {vocero ? (
             <h1 className="text-[24px] font-bold leading-tight tracking-[-0.03em]">
-              El CRM{" "}
+              {t("heroCrm")}{" "}
               <span
                 className="bg-clip-text font-serif text-[1.18em] font-normal italic tracking-[-0.01em] text-transparent"
                 style={{
@@ -35,14 +37,14 @@ export default async function AuthLayout({
                     "linear-gradient(92deg, var(--accent) 12%, #00b4f0 88%)",
                 }}
               >
-                que es tuyo.
+                {t("heroYours")}
               </span>
             </h1>
           ) : (
             <div>
               <h1 className="sr-only">{branding.name}</h1>
               <p className="text-sm text-text-3">
-                {productName([...enabledChannels()])} con agente de IA
+                {t("heroNeutral", { product: productName([...enabledChannels()]) })}
               </p>
             </div>
           )}

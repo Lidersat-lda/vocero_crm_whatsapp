@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -39,19 +40,21 @@ type Settings = {
   meetingLink: string | null;
 };
 
-const DAYS: { key: DayKey; label: string }[] = [
-  { key: "mon", label: "Lunes" },
-  { key: "tue", label: "Martes" },
-  { key: "wed", label: "Miércoles" },
-  { key: "thu", label: "Jueves" },
-  { key: "fri", label: "Viernes" },
-  { key: "sat", label: "Sábado" },
-  { key: "sun", label: "Domingo" },
+const DAYS: { key: DayKey; labelKey: string }[] = [
+  { key: "mon", labelKey: "dayMon" },
+  { key: "tue", labelKey: "dayTue" },
+  { key: "wed", labelKey: "dayWed" },
+  { key: "thu", labelKey: "dayThu" },
+  { key: "fri", labelKey: "dayFri" },
+  { key: "sat", labelKey: "daySat" },
+  { key: "sun", labelKey: "daySun" },
 ];
 
 const DEFAULT_INTERVAL: Interval = { start: "09:00", end: "18:00" };
 
 export function AgendaClient() {
+  const t = useTranslations("settings.agenda");
+  const tc = useTranslations("common");
   const [settings, setSettings] = useState<Settings | null>(null);
   const [slots, setSlots] = useState<{ label: string }[] | null>(null);
   const [saving, setSaving] = useState(false);
@@ -151,7 +154,7 @@ export function AgendaClient() {
       const data = (await res?.json().catch(() => null)) as {
         error?: { message?: string };
       } | null;
-      setError(data?.error?.message ?? "No se pudo guardar");
+      setError(data?.error?.message ?? t("saveError"));
       return;
     }
     const data = (await res.json()) as { settings: Settings };
@@ -160,16 +163,15 @@ export function AgendaClient() {
     void refreshPreview();
   }
 
-  if (!settings) return <p className="text-sm text-text-3">Cargando…</p>;
+  if (!settings) return <p className="text-sm text-text-3">{tc("loading")}</p>;
 
   return (
     <div className="max-w-2xl space-y-4">
       <Card>
         <CardHeader>
-          <CardTitle>Horario de atención</CardTitle>
+          <CardTitle>{t("hoursTitle")}</CardTitle>
           <CardDescription>
-            En qué franjas puede agendarte un cliente. Las horas son las de tu
-            zona; un día sin franjas está cerrado.
+            {t("hoursDesc")}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
@@ -188,10 +190,10 @@ export function AgendaClient() {
                       : "text-text-3 hover:bg-accent"
                   )}
                 >
-                  {day.label}
+                  {t(day.labelKey)}
                 </button>
                 <div className="flex-1 space-y-1.5">
-                  {!open && <span className="text-sm text-text-3">Cerrado</span>}
+                  {!open && <span className="text-sm text-text-3">{t("closed")}</span>}
                   {intervals.map((iv, i) => (
                     <div key={i} className="flex items-center gap-2">
                       <Input
@@ -202,7 +204,7 @@ export function AgendaClient() {
                         }
                         className="min-w-0 flex-1 sm:w-36 sm:flex-none"
                       />
-                      <span className="text-text-3">a</span>
+                      <span className="text-text-3">{t("to")}</span>
                       <Input
                         type="time"
                         value={iv.end}
@@ -215,7 +217,7 @@ export function AgendaClient() {
                         type="button"
                         onClick={() => removeInterval(day.key, i)}
                         className="text-sm text-text-3 hover:text-foreground"
-                        aria-label="Quitar franja"
+                        aria-label={t("removeInterval")}
                       >
                         ×
                       </button>
@@ -227,7 +229,7 @@ export function AgendaClient() {
                       onClick={() => addInterval(day.key)}
                       className="text-xs text-brand-text hover:underline"
                     >
-                      + otra franja
+                      {t("addInterval")}
                     </button>
                   )}
                 </div>
@@ -239,11 +241,11 @@ export function AgendaClient() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Cómo se generan los huecos</CardTitle>
+          <CardTitle>{t("slotsTitle")}</CardTitle>
         </CardHeader>
         <CardContent className="grid grid-cols-2 gap-4">
           <div className="space-y-1.5">
-            <Label htmlFor="slot">Duración de la cita (min)</Label>
+            <Label htmlFor="slot">{t("slotMin")}</Label>
             <Input
               id="slot"
               type="number"
@@ -254,7 +256,7 @@ export function AgendaClient() {
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="buffer">Respiro entre citas (min)</Label>
+            <Label htmlFor="buffer">{t("bufferMin")}</Label>
             <Input
               id="buffer"
               type="number"
@@ -265,7 +267,7 @@ export function AgendaClient() {
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="notice">Aviso mínimo (horas)</Label>
+            <Label htmlFor="notice">{t("noticeHours")}</Label>
             <Input
               id="notice"
               type="number"
@@ -276,7 +278,7 @@ export function AgendaClient() {
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="ahead">Agenda abierta (días)</Label>
+            <Label htmlFor="ahead">{t("aheadDays")}</Label>
             <Input
               id="ahead"
               type="number"
@@ -287,7 +289,7 @@ export function AgendaClient() {
             />
           </div>
           <div className="col-span-2 space-y-1.5">
-            <Label htmlFor="tz">Zona horaria</Label>
+            <Label htmlFor="tz">{t("timezone")}</Label>
             <Input
               id="tz"
               value={settings.timezone}
@@ -300,11 +302,9 @@ export function AgendaClient() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Cómo se entrega la reunión</CardTitle>
+          <CardTitle>{t("deliveryTitle")}</CardTitle>
           <CardDescription>
-            El enlace fijo no depende de nadie. Los demás conectan con tu propia
-            cuenta del proveedor y, si alguna vez falla, la cita se agenda igual
-            y el enlace queda pendiente de reintentar.
+            {t("deliveryDesc")}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-2">
@@ -332,7 +332,7 @@ export function AgendaClient() {
                   {meta.label}
                   {!meta.external && (
                     <span className="ml-2 text-[11px] font-normal text-text-3">
-                      sin dependencias
+                      {t("noDeps")}
                     </span>
                   )}
                 </span>
@@ -348,18 +348,16 @@ export function AgendaClient() {
       {settings.connector === "enlace-fijo" && (
         <Card>
           <CardHeader>
-            <CardTitle>Tu sala de siempre</CardTitle>
+            <CardTitle>{t("fixedTitle")}</CardTitle>
             <CardDescription>
-              Se comparte tal cual al confirmar una cita. Si lo dejas vacío, las
-              citas se agendan igual y sin enlace — nadie promete un enlace que
-              no existe.
+              {t("fixedDesc")}
             </CardDescription>
           </CardHeader>
           <CardContent>
             <Input
               value={settings.meetingLink ?? ""}
               onChange={(e) => patch({ meetingLink: e.target.value })}
-              placeholder="https://…  (opcional)"
+              placeholder={t("fixedPlaceholder")}
             />
           </CardContent>
         </Card>
@@ -367,9 +365,9 @@ export function AgendaClient() {
 
       <div className="flex items-center gap-3">
         <Button onClick={save} disabled={saving}>
-          {saving ? "Guardando…" : "Guardar"}
+          {saving ? tc("saving") : tc("save")}
         </Button>
-        {saved && <span className="text-sm text-brand-text">Guardado</span>}
+        {saved && <span className="text-sm text-brand-text">{t("saved")}</span>}
         {error && <span className="text-sm text-destructive">{error}</span>}
       </div>
 
@@ -381,17 +379,16 @@ export function AgendaClient() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Próximos huecos</CardTitle>
+          <CardTitle>{t("upcomingTitle")}</CardTitle>
           <CardDescription>
-            Lo que se le ofrecería a un cliente ahora mismo.
+            {t("upcomingDesc")}
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {slots === null && <p className="text-sm text-text-3">Calculando…</p>}
+          {slots === null && <p className="text-sm text-text-3">{t("calculating")}</p>}
           {slots?.length === 0 && (
             <p className="text-sm text-text-3">
-              Sin huecos: revisa el horario, el aviso mínimo o si ya está todo
-              ocupado.
+              {t("noSlots")}
             </p>
           )}
           {slots && slots.length > 0 && (

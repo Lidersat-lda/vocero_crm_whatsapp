@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -27,53 +28,30 @@ type ExternalConnector = Exclude<ConnectorId, "enlace-fijo">;
 
 type Field = {
   name: string;
-  label: string;
+  labelKey: string;
   placeholder?: string;
   secret?: boolean;
-  help?: string;
+  helpKey?: string;
 };
 
 const FIELDS: Record<ExternalConnector, Field[]> = {
   zoom: [
-    { name: "accountId", label: "Account ID", placeholder: "abc123..." },
-    { name: "clientId", label: "Client ID" },
-    { name: "clientSecret", label: "Client Secret", secret: true },
+    { name: "accountId", labelKey: "fieldAccountId", placeholder: "abc123..." },
+    { name: "clientId", labelKey: "fieldClientId" },
+    { name: "clientSecret", labelKey: "fieldClientSecret", secret: true },
   ],
   google: [
-    { name: "clientId", label: "Client ID", placeholder: "…apps.googleusercontent.com" },
-    { name: "clientSecret", label: "Client Secret", secret: true },
-    {
-      name: "refreshToken",
-      label: "Refresh token",
-      secret: true,
-      help: "Se obtiene una sola vez autorizando tu propia app.",
-    },
-    {
-      name: "calendarId",
-      label: "Calendario",
-      placeholder: "primary",
-      help: "Déjalo en «primary» para tu calendario principal.",
-    },
+    { name: "clientId", labelKey: "fieldClientId", placeholder: "…apps.googleusercontent.com" },
+    { name: "clientSecret", labelKey: "fieldClientSecret", secret: true },
+    { name: "refreshToken", labelKey: "fieldRefreshToken", secret: true, helpKey: "helpRefreshToken" },
+    { name: "calendarId", labelKey: "fieldCalendar", placeholder: "primary", helpKey: "helpCalendar" },
   ],
 };
 
-/** Lo que hay que saber ANTES de pegar nada. Son los tropiezos reales. */
-const HELP: Record<ExternalConnector, { title: string; items: string[] }> = {
-  zoom: {
-    title: "Crea una app Server-to-Server OAuth en el Marketplace de Zoom",
-    items: [
-      "Copia de ahí el Account ID, el Client ID y el Client Secret.",
-      "Dale los cuatro permisos: crear, actualizar y borrar reunión, y leer el usuario (meeting:write, meeting:update, meeting:delete y user:read).",
-      "El de leer usuario es el que usa el botón «Probar»: sin él la conexión falla aunque las credenciales sean correctas.",
-    ],
-  },
-  google: {
-    title: "Crea un proyecto en Google Cloud con la API de Calendar activada",
-    items: [
-      "Necesitas Client ID, Client Secret y un refresh token con el permiso de eventos de calendario (calendar.events).",
-      "IMPORTANTE: publica tu app OAuth «en producción». Si la dejas en modo prueba, Google revoca el permiso a los 7 días y las citas dejarán de crear su enlace sin previo aviso.",
-    ],
-  },
+/** Las claves i18n de la ayuda por conector (título y pasos). */
+const HELP_KEYS: Record<ExternalConnector, { titleKey: string; itemsKey: string }> = {
+  zoom: { titleKey: "zoomTitle", itemsKey: "zoomItems" },
+  google: { titleKey: "googleTitle", itemsKey: "googleItems" },
 };
 
 type Connection = {
@@ -87,9 +65,11 @@ export function ConnectorCredentials({
 }: {
   connector: ExternalConnector;
 }) {
+  const t = useTranslations("settings.connector");
   const meta = CONNECTOR_META[connector];
   const fields = FIELDS[connector];
-  const help = HELP[connector];
+  const helpKeys = HELP_KEYS[connector];
+  const helpItems = t.raw(helpKeys.itemsKey) as string[];
 
   const [connection, setConnection] = useState<Connection | null>(null);
   const [values, setValues] = useState<Record<string, string>>({});
@@ -132,19 +112,17 @@ export function ConnectorCredentials({
       } | null;
       setMessage({
         kind: "error",
-        text:
-          data?.error?.message ??
-          `No se pudo conectar con ${meta.label}. Revisa las credenciales.`,
+        text: data?.error?.message ?? t("connectError", { label: meta.label }),
       });
       return;
     }
     if (mode === "test") {
-      setMessage({ kind: "ok", text: "Conexión correcta" });
+      setMessage({ kind: "ok", text: t("testOk") });
       return;
     }
     const data = (await res.json()) as { connection: Connection };
     setConnection(data.connection);
-    setMessage({ kind: "ok", text: `${meta.label} conectado` });
+    setMessage({ kind: "ok", text: t("connected", { label: meta.label }) });
   }
 
   async function disconnect() {
@@ -161,27 +139,26 @@ export function ConnectorCredentials({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Conectar {meta.label}</CardTitle>
-        <CardDescription>{help.title}.</CardDescription>
+        <CardTitle>{t("title", { label: meta.label })}</CardTitle>
+        <CardDescription>{t(helpKeys.titleKey)}.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <ul className="list-disc space-y-1 pl-5 text-xs text-text-2">
-          {help.items.map((item, i) => (
+          {helpItems.map((item, i) => (
             <li key={i}>{item}</li>
           ))}
         </ul>
 
         {connection?.status === "error" && (
           <p className="rounded-sm border border-danger-soft bg-danger-tint px-3 py-2 text-sm text-danger-text">
-            {meta.label} rechazó las últimas credenciales. Las citas se siguen
-            agendando, pero sin enlace hasta que vuelvas a conectar.
+            {t("errorRejected", { label: meta.label })}
           </p>
         )}
 
         <div className="space-y-3">
           {fields.map((f) => (
             <div key={f.name} className="space-y-1.5">
-              <Label htmlFor={`${connector}-${f.name}`}>{f.label}</Label>
+              <Label htmlFor={`${connector}-${f.name}`}>{t(f.labelKey)}</Label>
               <Input
                 id={`${connector}-${f.name}`}
                 type={f.secret ? "password" : "text"}
@@ -195,17 +172,17 @@ export function ConnectorCredentials({
                   setValues((v) => ({ ...v, [f.name]: e.target.value }))
                 }
               />
-              {f.help && <p className="text-xs text-text-3">{f.help}</p>}
+              {f.helpKey && <p className="text-xs text-text-3">{t(f.helpKey)}</p>}
             </div>
           ))}
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
           <Button variant="outline" onClick={() => submit("test")} disabled={busy}>
-            Probar
+            {t("test")}
           </Button>
           <Button onClick={() => submit("save")} disabled={busy}>
-            {connection ? "Actualizar" : "Conectar"}
+            {connection ? t("update") : t("connect")}
           </Button>
           {connection && (
             <button
@@ -214,7 +191,7 @@ export function ConnectorCredentials({
               disabled={busy}
               className="text-sm text-text-3 hover:text-foreground"
             >
-              Desconectar
+              {t("disconnect")}
             </button>
           )}
           {message && (

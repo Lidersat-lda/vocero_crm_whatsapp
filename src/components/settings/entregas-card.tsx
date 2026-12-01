@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { AlertTriangle, CheckCircle2, RotateCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -33,6 +34,7 @@ function hora(iso: string): string {
  * API responde 403 y la tarjeta no aparece.
  */
 export function EntregasCard() {
+  const t = useTranslations("settings.deliveries");
   const [estado, setEstado] = useState<Entregas | null>(null);
   const [reintentando, setReintentando] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
@@ -63,15 +65,15 @@ export function EntregasCard() {
     }).catch(() => null);
     setReintentando(false);
     if (!res?.ok) {
-      setAviso("No se pudo reintentar. Revisa la conexión con el servidor.");
+      setAviso(t("retryError"));
       return;
     }
     const data = (await res.json()) as Entregas & { reintentados: number };
     setEstado(data);
     setAviso(
       data.agotados === 0 && data.pendientes === 0
-        ? `Listo: ${data.reintentados === 1 ? "entró el evento" : `entraron los ${data.reintentados} eventos`}.`
-        : "Se reintentó. Lo que vuelva a fallar sigue aquí."
+        ? t("retrySuccess", { count: data.reintentados })
+        : t("retryPartial")
     );
   }
 
@@ -80,11 +82,9 @@ export function EntregasCard() {
   return (
     <Card data-testid="entregas-webhook">
       <CardHeader>
-        <CardTitle>Entregas</CardTitle>
+        <CardTitle>{t("title")}</CardTitle>
         <CardDescription>
-          Cada mensaje que llega se guarda antes de procesarse. Si algo falla,
-          se reintenta solo; lo que no entra después de seis intentos se queda
-          aquí para que lo reintentes.
+          {t("description")}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
@@ -96,9 +96,7 @@ export function EntregasCard() {
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
             <div className="min-w-[12rem] flex-1 space-y-1">
               <p className="font-medium text-danger-text">
-                {estado.agotados === 1
-                  ? "1 entrega no pudo entrar a la bandeja."
-                  : `${estado.agotados} entregas no pudieron entrar a la bandeja.`}
+                {t("exhausted", { count: estado.agotados })}
               </p>
               {estado.ultimoError && (
                 <p className="break-words text-danger-text opacity-80">
@@ -114,23 +112,20 @@ export function EntregasCard() {
               onClick={() => void reintentar()}
             >
               <RotateCw className="h-4 w-4" />
-              {reintentando ? "Reintentando…" : "Reintentar"}
+              {reintentando ? t("retrying") : t("retry")}
             </Button>
           </div>
         ) : (
           !enReintento && (
             <p className="flex items-center gap-2 text-sm text-success">
-              <CheckCircle2 className="h-4 w-4" /> Entregas al día: todo lo que
-              llegó entró a la bandeja.
+              <CheckCircle2 className="h-4 w-4" /> {t("upToDate")}
             </p>
           )
         )}
         {enReintento && (
           <p className="flex items-start gap-2 rounded-md border border-warning-soft bg-warning-tint p-3 text-xs text-warning-text">
             <RotateCw className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-            {estado.pendientes === 1
-              ? "1 entrega en reintento: entra sola en cuanto se pueda procesar."
-              : `${estado.pendientes} entregas en reintento: entran solas en cuanto se puedan procesar.`}
+            {t("inRetry", { count: estado.pendientes })}
           </p>
         )}
         {aviso && <p className="text-xs text-muted-foreground">{aviso}</p>}

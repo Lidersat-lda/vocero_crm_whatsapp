@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 /**
  * 019 — Barras horizontales para distribuciones (motivos de escalamiento).
  * Horizontales porque las etiquetas son frases ("Ventana de 24 h cerrada") y
@@ -8,13 +10,14 @@
  */
 export function BarChart({
   items,
-  emptyText = "Sin datos en este periodo.",
+  emptyText,
 }: {
   items: { key: string; label: string; count: number }[];
   emptyText?: string;
 }) {
+  const t = useTranslations("results.barChart");
   if (items.length === 0) {
-    return <p className="py-2 text-sm text-text-3">{emptyText}</p>;
+    return <p className="py-2 text-sm text-text-3">{emptyText ?? t("emptyDefault")}</p>;
   }
   const max = Math.max(1, ...items.map((i) => i.count));
 

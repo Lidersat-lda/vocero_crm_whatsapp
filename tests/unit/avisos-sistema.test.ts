@@ -7,6 +7,10 @@ import {
   urlDeAvisoSegura,
   urlDeConversacion,
 } from "@/lib/avisos-sistema";
+import es from "../../messages/es.json";
+
+/** Traductor falso del namespace `media`, contra el catálogo `es`. */
+const tMedia = (key: string) => (es.media as Record<string, string>)[key] ?? key;
 
 /** 056 — Cuándo avisa (D2), qué dice (D3) y cuánto espera para reintentar (D6). */
 describe("056 — cuándo avisa", () => {
@@ -34,18 +38,18 @@ describe("056 — cuándo avisa", () => {
 
 describe("056 — qué dice", () => {
   it("el texto, en una línea y recortado a 120", () => {
-    expect(cuerpoAviso({ text: "Hola,\n  ¿tienen envíos?" })).toBe("Hola, ¿tienen envíos?");
-    const largo = cuerpoAviso({ text: "x".repeat(300) });
+    expect(cuerpoAviso({ text: "Hola,\n  ¿tienen envíos?" }, tMedia)).toBe("Hola, ¿tienen envíos?");
+    const largo = cuerpoAviso({ text: "x".repeat(300) }, tMedia);
     expect(largo).toHaveLength(AVISO_MAX_CARACTERES);
     expect(largo.endsWith("…")).toBe(true);
   });
 
   it("un adjunto dice qué es, o su pie si trae", () => {
-    expect(cuerpoAviso({ type: "audio", text: null, media: { kind: "audio" } })).toBe("Audio");
-    expect(cuerpoAviso({ type: "image", text: null, media: { kind: "image", caption: "Así lo quiero" } })).toBe(
-      "Así lo quiero"
-    );
-    expect(cuerpoAviso({ type: "location", text: null })).toBe("Ubicación");
+    expect(cuerpoAviso({ type: "audio", text: null, media: { kind: "audio" } }, tMedia)).toBe("Audio");
+    expect(
+      cuerpoAviso({ type: "image", text: null, media: { kind: "image", caption: "Así lo quiero" } }, tMedia)
+    ).toBe("Así lo quiero");
+    expect(cuerpoAviso({ type: "location", text: null }, tMedia)).toBe("Ubicación");
   });
 
   it("lleva a su conversación, y solo a rutas de la Bandeja", () => {

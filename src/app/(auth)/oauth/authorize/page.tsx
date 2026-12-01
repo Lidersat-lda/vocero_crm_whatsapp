@@ -1,10 +1,11 @@
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { getAuth } from "@/lib/auth";
 import { getSessionOrNull } from "@/lib/auth/session";
 import { rolPuede } from "@/server/api-v1/acceso";
 import { destinoVisible, validarAutorizacion } from "@/server/oauth/autorizar";
-import { OAUTH_SCOPES, PERMISOS_OAUTH } from "@/server/oauth/nucleo";
+import { OAUTH_SCOPES } from "@/server/oauth/nucleo";
 import { negocioOAuth } from "@/server/oauth/puerta";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -36,6 +37,7 @@ function Aviso({ titulo, texto }: { titulo: string; texto: string }) {
  * el agente solo lo puede conceder un dueño o administrador.
  */
 export default async function AutorizarPage({ searchParams }: Props) {
+  const t = await getTranslations("auth");
   const negocio = await negocioOAuth();
   if (!negocio) notFound();
 
@@ -47,7 +49,7 @@ export default async function AutorizarPage({ searchParams }: Props) {
   const v = await validarAutorizacion(negocio, { get: valor });
   if (!v.ok) {
     if ("redirigir" in v) redirect(v.redirigir);
-    return <Aviso titulo="No se puede conectar esta app" texto={v.mostrar} />;
+    return <Aviso titulo={t("cantConnect")} texto={v.mostrar} />;
   }
   const { peticion } = v;
 
@@ -59,8 +61,8 @@ export default async function AutorizarPage({ searchParams }: Props) {
     if (cruda) {
       return (
         <Aviso
-          titulo="Tu cuenta no tiene acceso a este negocio"
-          texto={`Entraste como ${cruda.user.email}, que no es parte de «${negocio.name}». Pide que te inviten o entra con otra cuenta.`}
+          titulo={t("noAccessTitle")}
+          texto={t("noAccessText", { email: cruda.user.email, business: negocio.name })}
         />
       );
     }
@@ -80,11 +82,15 @@ export default async function AutorizarPage({ searchParams }: Props) {
   return (
     <Card className="shadow-md" data-testid="consentimiento-oauth">
       <CardHeader>
-        <CardTitle>Conectar «{peticion.client.name}»</CardTitle>
+        <CardTitle>{t("connectTitle", { app: peticion.client.name })}</CardTitle>
         <CardDescription>
-          Esta app pide acceso a <span className="font-semibold text-foreground">{negocio.name}</span> en tu
-          nombre{usuario ? ` (${usuario.email})` : ""}. Al aceptar volverás a{" "}
-          <span className="break-all font-mono text-foreground">{vuelveA}</span>.
+          {t.rich("connectDesc", {
+            business: negocio.name,
+            user: usuario ? ` (${usuario.email})` : "",
+            url: vuelveA,
+            b: (chunks) => <span className="font-semibold text-foreground">{chunks}</span>,
+            code: (chunks) => <span className="break-all font-mono text-foreground">{chunks}</span>,
+          })}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -94,7 +100,7 @@ export default async function AutorizarPage({ searchParams }: Props) {
             return x === null ? null : <input key={c} type="hidden" name={c} value={x} />;
           })}
           <fieldset className="space-y-2">
-            <legend className="text-sm font-medium">Podrá:</legend>
+            <legend className="text-sm font-medium">{t("canDo")}</legend>
             {permisos.map((s) => {
               const puede = rolPuede(session.role, s);
               return (
@@ -110,25 +116,22 @@ export default async function AutorizarPage({ searchParams }: Props) {
                   {/* Un checkbox deshabilitado no viaja: leer va siempre. */}
                   {s === "read" && <input type="hidden" name="permiso" value="read" />}
                   <span>
-                    <span className="font-semibold">{PERMISOS_OAUTH[s].titulo}</span>
+                    <span className="font-semibold">{t(`perm.${s}.title`)}</span>
                     <span className="block text-xs text-text-3">
-                      {puede ? PERMISOS_OAUTH[s].detalle : "Solo un dueño o administrador del negocio puede conceder esto."}
+                      {puede ? t(`perm.${s}.detail`) : t("cannotGrant")}
                     </span>
                   </span>
                 </label>
               );
             })}
           </fieldset>
-          <p className="text-xs text-text-3">
-            La app actuará con tus permisos y solo sobre este negocio. No puede escribirle a tus clientes. Puedes
-            desconectarla cuando quieras en Ajustes → API.
-          </p>
+          <p className="text-xs text-text-3">{t("disclaimer")}</p>
           <div className="flex gap-2">
             <Button type="submit" name="decision" value="permitir" className="flex-1">
-              Permitir
+              {t("allow")}
             </Button>
             <Button type="submit" name="decision" value="cancelar" variant="outline">
-              Cancelar
+              {t("cancel")}
             </Button>
           </div>
         </form>

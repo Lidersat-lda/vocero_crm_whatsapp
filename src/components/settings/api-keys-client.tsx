@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { BookOpen, Copy, KeyRound, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -21,33 +22,22 @@ type Llave = {
   requestCount: number;
 };
 
-const PERMISOS: { scope: Scope; titulo: string; detalle: string }[] = [
-  { scope: "read", titulo: "Leer", detalle: "Contactos, conversaciones, embudo y citas." },
-  { scope: "operate", titulo: "Operar", detalle: "Crear y editar contactos, mover leads, notas y citas." },
-  {
-    scope: "send",
-    titulo: "Mandar mensajes",
-    detalle:
-      "Escribirle a tus clientes por WhatsApp. Pausa la IA de esa conversación, igual que contestar desde la Bandeja.",
-  },
-  {
-    scope: "configure",
-    titulo: "Configurar el agente",
-    detalle:
-      "Instrucciones, conocimiento, agenda, etapas, respuestas rápidas y la llave de la IA. Cambia cómo le contesta el agente a todos tus clientes: dáselo solo a quien configura (por ejemplo, Claude con el MCP).",
-  },
+const PERMISOS: { scope: Scope; titleKey: string; detailKey: string }[] = [
+  { scope: "read", titleKey: "scopeReadTitle", detailKey: "scopeReadDetail" },
+  { scope: "operate", titleKey: "scopeOperateTitle", detailKey: "scopeOperateDetail" },
+  { scope: "send", titleKey: "scopeSendTitle", detailKey: "scopeSendDetail" },
+  { scope: "configure", titleKey: "scopeConfigureTitle", detailKey: "scopeConfigureDetail" },
 ];
-
-function fecha(iso: string | null) {
-  if (!iso) return "nunca";
-  return new Date(iso).toLocaleString("es-MX", { dateStyle: "medium", timeStyle: "short" });
-}
 
 /**
  * Ajustes → API. Las llaves con las que n8n, un script o un agente con MCP le
  * hablan a este CRM. El valor completo se ve UNA vez, al crearla.
  */
 export function ApiKeysClient({ origen }: { origen: string }) {
+  const t = useTranslations("settings.apiKeys");
+  const tc = useTranslations("common");
+  const fecha = (iso: string | null) =>
+    iso ? new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) : t("never");
   const [lista, setLista] = useState<Llave[] | null>(null);
   const [max, setMax] = useState(10);
   const [creando, setCreando] = useState(false);
@@ -95,7 +85,7 @@ export function ApiKeysClient({ origen }: { origen: string }) {
       | { secret?: string; key?: Llave; error?: { message?: string } }
       | null;
     if (!res?.ok || !d?.secret) {
-      setError(d?.error?.message ?? "No se pudo crear la llave. Revisa la conexión.");
+      setError(d?.error?.message ?? t("createError"));
       return;
     }
     setRecien({ nombre, secreto: d.secret });
@@ -107,7 +97,7 @@ export function ApiKeysClient({ origen }: { origen: string }) {
   }
 
   async function revocar(l: Llave) {
-    if (!window.confirm(`¿Revocar la llave «${l.name}»? Lo que la use dejará de funcionar de inmediato.`)) return;
+    if (!window.confirm(t("confirmRevoke", { name: l.name }))) return;
     const res = await fetch(`/api/settings/api-keys/${l.id}`, { method: "DELETE" }).catch(() => null);
     if (res?.ok) void cargar();
   }
@@ -121,19 +111,16 @@ export function ApiKeysClient({ origen }: { origen: string }) {
     <div className="max-w-3xl space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle>API</CardTitle>
+          <CardTitle>{t("title")}</CardTitle>
           <CardDescription>
-            Llaves para conectar este CRM con n8n, tus scripts o un agente de IA. Cada llave actúa con
-            tus permisos, recortados a lo que marques, y solo ve los datos de este negocio. Mándala en la
-            cabecera <span className="font-mono">Authorization: Bearer vk_…</span> a{" "}
-            <span className="break-all font-mono">{base}</span>.
+            {t.rich("description", { base, m: (chunks) => <span className="break-all font-mono">{chunks}</span> })}
           </CardDescription>
           <p className="flex flex-wrap gap-x-4 gap-y-1 pt-1 text-sm">
             <Link href="/settings/api/docs" className="inline-flex items-center gap-1 font-semibold text-brand-ink hover:underline">
-              <BookOpen className="h-4 w-4" /> Ver la documentación
+              <BookOpen className="h-4 w-4" /> {t("viewDocs")}
             </Link>
             <a href="/api/v1/openapi.json" target="_blank" rel="noreferrer" className="font-semibold text-brand-ink hover:underline">
-              OpenAPI (JSON)
+              {t("openApi")}
             </a>
           </p>
         </CardHeader>
@@ -141,26 +128,26 @@ export function ApiKeysClient({ origen }: { origen: string }) {
           {recien && (
             <div className="space-y-2 rounded-md border bg-brand-tint p-3" data-testid="llave-nueva">
               <p className="text-sm font-semibold">
-                Llave «{recien.nombre}» creada. Cópiala ahora: no se volverá a mostrar.
+                {t("createdNew", { nombre: recien.nombre })}
               </p>
               <div className="flex items-center gap-2">
                 <code className="min-w-0 flex-1 break-all rounded bg-background px-2 py-1.5 font-mono text-[12.5px]">
                   {recien.secreto}
                 </code>
                 <Button size="sm" variant="outline" onClick={() => void copiar(recien.secreto)}>
-                  <Copy className="h-4 w-4" /> {copiado ? "Copiada" : "Copiar"}
+                  <Copy className="h-4 w-4" /> {copiado ? t("copied") : t("copy")}
                 </Button>
               </div>
               <Button size="sm" variant="ghost" onClick={() => setRecien(null)}>
-                Ya la guardé
+                {t("savedIt")}
               </Button>
             </div>
           )}
 
           {lista === null ? (
-            <p className="text-sm text-muted-foreground">Cargando…</p>
+            <p className="text-sm text-muted-foreground">{tc("loading")}</p>
           ) : lista.length === 0 && !creando ? (
-            <p className="text-sm text-text-2">Aún no hay llaves.</p>
+            <p className="text-sm text-text-2">{t("empty")}</p>
           ) : (
             <ul className="divide-y rounded-md border">
               {lista.map((l) => (
@@ -172,11 +159,14 @@ export function ApiKeysClient({ origen }: { origen: string }) {
                       {l.prefix}…{l.last4}
                     </p>
                     <p className="text-xs text-text-3">
-                      {l.scopes.map((s) => PERMISOS.find((p) => p.scope === s)?.titulo ?? s).join(" · ")} —
-                      último uso: {fecha(l.lastUsedAt)} · {l.requestCount} peticiones
+                      {t("usageLine", {
+                        scopes: l.scopes.map((s) => { const p = PERMISOS.find((x) => x.scope === s); return p ? t(p.titleKey) : s; }).join(" · "),
+                        last: fecha(l.lastUsedAt),
+                        count: l.requestCount,
+                      })}
                     </p>
                   </div>
-                  <Button variant="ghost" size="icon" aria-label={`Revocar ${l.name}`} onClick={() => void revocar(l)}>
+                  <Button variant="ghost" size="icon" aria-label={t("revokeAria", { name: l.name })} onClick={() => void revocar(l)}>
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 </li>
@@ -193,25 +183,25 @@ export function ApiKeysClient({ origen }: { origen: string }) {
                 setError(null);
               }}
             >
-              <Plus className="h-4 w-4" /> Nueva llave
+              <Plus className="h-4 w-4" /> {t("newKey")}
             </Button>
           )}
 
           {creando && (
             <div className="space-y-3 rounded-md border bg-subtle p-3" data-testid="form-llave">
               <div className="space-y-1.5">
-                <Label htmlFor="ak-nombre">Nombre</Label>
+                <Label htmlFor="ak-nombre">{t("name")}</Label>
                 <Input
                   id="ak-nombre"
                   value={nombre}
                   onChange={(e) => setNombre(e.target.value)}
-                  placeholder="n8n de seguimiento"
+                  placeholder={t("namePlaceholder")}
                   maxLength={80}
                   autoFocus
                 />
               </div>
               <fieldset className="space-y-2">
-                <legend className="text-sm font-medium">Permisos</legend>
+                <legend className="text-sm font-medium">{t("permissions")}</legend>
                 {PERMISOS.map((p) => (
                   <label key={p.scope} className="flex items-start gap-2 text-sm">
                     <input
@@ -222,8 +212,8 @@ export function ApiKeysClient({ origen }: { origen: string }) {
                       onChange={() => alternar(p.scope)}
                     />
                     <span>
-                      <span className="font-semibold">{p.titulo}</span>
-                      <span className="block text-xs text-text-3">{p.detalle}</span>
+                      <span className="font-semibold">{t(p.titleKey)}</span>
+                      <span className="block text-xs text-text-3">{t(p.detailKey)}</span>
                     </span>
                   </label>
                 ))}
@@ -235,10 +225,10 @@ export function ApiKeysClient({ origen }: { origen: string }) {
               )}
               <div className="flex gap-2">
                 <Button size="sm" disabled={guardando || !nombre.trim()} onClick={() => void crear()}>
-                  {guardando ? "Creando…" : "Crear llave"}
+                  {guardando ? t("creating") : t("createKey")}
                 </Button>
                 <Button size="sm" variant="outline" disabled={guardando} onClick={() => setCreando(false)}>
-                  Cancelar
+                  {tc("cancel")}
                 </Button>
               </div>
             </div>

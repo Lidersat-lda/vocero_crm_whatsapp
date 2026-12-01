@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { Plus, Sparkles, Trash2 } from "lucide-react";
 import { BrainStatusCard } from "@/components/agent/brain-status-card";
@@ -39,6 +40,8 @@ type KbEntry = {
 };
 
 export function AgentClient() {
+  const t = useTranslations("agent.client");
+  const tc = useTranslations("common");
   const [profile, setProfile] = useState<Profile | null>(null);
   const [aiConfigured, setAiConfigured] = useState(true);
   const [aiMensaje, setAiMensaje] = useState<string | null>(null);
@@ -89,15 +92,13 @@ export function AgentClient() {
   if (!profile) {
     return (
       <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
-        Cargando…
+        {tc("loading")}
       </div>
     );
   }
 
   async function cargarPreset() {
-    const ok = window.confirm(
-      `Cargar el rol «${ROLES.calificador.etiqueta}» reemplaza las instrucciones y las reglas de escalado, y enciende todas sus herramientas. ¿Continuar?`
-    );
+    const ok = window.confirm(t("presetConfirm", { rol: t("roleLabel.calificador") }));
     if (!ok) return;
     await fetch("/api/agent/profile/preset", {
       method: "POST",
@@ -122,7 +123,7 @@ export function AgentClient() {
       if (patch.enabled !== undefined) {
         setSwitchError(
           data?.error?.message ??
-            (patch.enabled ? "No se pudo encender el agente." : "No se pudo apagar el agente.")
+            (patch.enabled ? t("enableError") : t("disableError"))
         );
       }
       void refetch();
@@ -150,11 +151,11 @@ export function AgentClient() {
   return (
     <div className="h-full overflow-y-auto">
       <header className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3 sm:px-6 sm:py-4">
-        <h2 className="text-[17px] font-bold tracking-tight">Agente de IA</h2>
+        <h2 className="text-[17px] font-bold tracking-tight">{t("title")}</h2>
         <div className="flex items-center gap-3">
-          {saved && <span className="text-xs text-primary">Guardado ✓</span>}
+          {saved && <span className="text-xs text-primary">{t("saved")}</span>}
           <span className="text-sm text-muted-foreground">
-            {profile.enabled ? "Encendido" : "Apagado"}
+            {profile.enabled ? t("on") : t("off")}
           </span>
           {/* El interruptor compartido (#53): el pomo propio de aquí era
               `absolute` sin `left`, arrancaba del centro de la pista y
@@ -165,7 +166,7 @@ export function AgentClient() {
           <Switch
             checked={profile.enabled}
             disabled={switchDisabled}
-            label="Agente encendido"
+            label={t("switchLabel")}
             onCheckedChange={(enabled) => void saveProfile({ enabled })}
           />
         </div>
@@ -178,7 +179,7 @@ export function AgentClient() {
                 : "w-full text-right text-xs text-muted-foreground"
             }
           >
-            {switchError ?? "Se enciende cuando conectes tu agente."}
+            {switchError ?? t("turnsOnWhenConnected")}
           </p>
         )}
       </header>
@@ -193,18 +194,17 @@ export function AgentClient() {
         <div className="mx-4 mt-4 rounded-lg border border-brand-soft bg-brand-tint p-5 text-center sm:mx-6 sm:mt-6 sm:p-6">
           <Sparkles className="mx-auto mb-2 h-8 w-8 text-primary" />
           <p className="font-medium">
-            {aiMensaje ? "Tu agente no puede pensar" : "Tu agente no tiene con qué pensar"}
+            {aiMensaje ? t("aiCantThink") : t("aiNothingToThink")}
           </p>
           <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
-            {aiMensaje ??
-              "Piensa a través del CRM con la llave de Ajustes → IA: elige el proveedor, el modelo y pega tu llave, sin reiniciar nada."}{" "}
-            (Si tu agente usa su propia llave, puedes ignorar este aviso.)
+            {aiMensaje ?? t("aiDefault")}
+            {t("aiIgnore")}
           </p>
           <Link
             href="/settings/ai"
             className="mt-3 inline-block text-sm font-medium text-brand-text underline underline-offset-2"
           >
-            Ir a Ajustes → IA →
+            {t("goAiSettings")}
           </Link>
         </div>
       )}
@@ -238,13 +238,14 @@ function RolSection({
   onTools: (tools: ClaveHerramienta[]) => void;
   onPreset: () => void;
 }) {
+  const t = useTranslations("agent.client");
   const rol = ROLES[profile.role as keyof typeof ROLES] ?? ROLES.calificador;
   const visibles = HERRAMIENTAS.filter((h) => !h.agenda || agendaEnabled);
   const encendida = (clave: ClaveHerramienta) => profile.tools.includes(clave);
   function cambiar(clave: ClaveHerramienta, on: boolean) {
     const siguiente = on
       ? [...profile.tools, clave]
-      : profile.tools.filter((t) => t !== clave);
+      : profile.tools.filter((x) => x !== clave);
     onTools(siguiente);
   }
 
@@ -254,12 +255,12 @@ function RolSection({
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
             <CardTitle>
-              Rol: {rol.etiqueta}
+              {t("roleTitle", { role: t(`roleLabel.${rol.clave}`) })}
             </CardTitle>
-            <CardDescription>{rol.descripcion}</CardDescription>
+            <CardDescription>{t(`roleDesc.${rol.clave}`)}</CardDescription>
           </div>
           <Button variant="outline" size="sm" onClick={onPreset}>
-            Cargar el rol {rol.etiqueta}
+            {t("loadRole", { role: t(`roleLabel.${rol.clave}`) })}
           </Button>
         </div>
       </CardHeader>
@@ -268,20 +269,20 @@ function RolSection({
           {visibles.map((h) => (
             <li key={h.clave} className="flex items-start justify-between gap-3 rounded-md border p-3">
               <div>
-                <p className="text-sm font-medium">{h.etiqueta}</p>
-                <p className="text-xs text-muted-foreground">{h.descripcion}</p>
+                <p className="text-sm font-medium">{t(`toolLabel.${h.clave}`)}</p>
+                <p className="text-xs text-muted-foreground">{t(`toolDesc.${h.clave}`)}</p>
               </div>
               <Switch
                 checked={h.fija ? true : encendida(h.clave)}
                 disabled={h.fija === true}
-                label={h.etiqueta}
+                label={t(`toolLabel.${h.clave}`)}
                 onCheckedChange={(on) => cambiar(h.clave, on)}
               />
             </li>
           ))}
         </ul>
         <p className="text-xs text-muted-foreground">
-          El agente toma los cambios en unos minutos, sin redesplegar nada.
+          {t("toolsNote")}
         </p>
       </CardContent>
     </Card>
@@ -295,20 +296,21 @@ function ProfileSection({
   profile: Profile;
   onSave: (patch: Partial<Profile>) => Promise<boolean>;
 }) {
+  const t = useTranslations("agent.client");
   const [form, setForm] = useState(profile);
   useEffect(() => setForm(profile), [profile]);
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Comportamiento</CardTitle>
+        <CardTitle>{t("behaviorTitle")}</CardTitle>
         <CardDescription>
-          Cómo se presenta y actúa el agente al responder a tus clientes.
+          {t("behaviorDesc")}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="space-y-1.5">
-          <Label htmlFor="agent-name">Nombre del agente</Label>
+          <Label htmlFor="agent-name">{t("agentName")}</Label>
           <Input
             id="agent-name"
             value={form.name}
@@ -316,39 +318,39 @@ function ProfileSection({
           />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="agent-tone">Tono</Label>
+          <Label htmlFor="agent-tone">{t("tone")}</Label>
           <Input
             id="agent-tone"
-            placeholder="p. ej. cercano y directo, con usted"
+            placeholder={t("tonePlaceholder")}
             value={form.tone ?? ""}
             onChange={(e) => setForm({ ...form, tone: e.target.value })}
           />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="agent-instructions">Instrucciones</Label>
+          <Label htmlFor="agent-instructions">{t("instructions")}</Label>
           <Textarea
             id="agent-instructions"
             rows={5}
-            placeholder="Qué debe y no debe hacer el agente…"
+            placeholder={t("instructionsPlaceholder")}
             value={form.instructions ?? ""}
             onChange={(e) => setForm({ ...form, instructions: e.target.value })}
           />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="agent-escalation">Reglas de escalado</Label>
+          <Label htmlFor="agent-escalation">{t("escalation")}</Label>
           <Textarea
             id="agent-escalation"
             rows={3}
-            placeholder="Cuándo pasar la conversación a un humano…"
+            placeholder={t("escalationPlaceholder")}
             value={form.escalationRules ?? ""}
             onChange={(e) => setForm({ ...form, escalationRules: e.target.value })}
           />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="agent-greeting">Saludo</Label>
+          <Label htmlFor="agent-greeting">{t("greeting")}</Label>
           <Input
             id="agent-greeting"
-            placeholder="Saludo para conversaciones nuevas"
+            placeholder={t("greetingPlaceholder")}
             value={form.greeting ?? ""}
             onChange={(e) => setForm({ ...form, greeting: e.target.value })}
           />
@@ -362,7 +364,7 @@ function ProfileSection({
             void onSave({ name, tone, instructions, escalationRules, greeting });
           }}
         >
-          Guardar comportamiento
+          {t("saveBehavior")}
         </Button>
       </CardContent>
     </Card>
@@ -378,6 +380,7 @@ function KbSection({
   kbSize: { chars: number; warnAt: number; warning: boolean } | null;
   onChanged: () => void;
 }) {
+  const t = useTranslations("agent.client");
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState("");
   const [block, setBlock] = useState("");
@@ -415,35 +418,33 @@ function KbSection({
       <CardHeader>
         <div className="flex items-center justify-between">
           <div>
-            <CardTitle>Knowledge base</CardTitle>
+            <CardTitle>{t("kbTitle")}</CardTitle>
             <CardDescription>
-              La única fuente de verdad del agente: lo que no está aquí, no lo
-              afirma.
+              {t("kbDesc")}
             </CardDescription>
           </div>
           {kbSize && (
             <Badge variant={kbSize.warning ? "warning" : "secondary"}>
-              {kbSize.chars.toLocaleString("es-MX")} caracteres
+              {t("kbChars", { n: kbSize.chars.toLocaleString() })}
             </Badge>
           )}
         </div>
         {kbSize?.warning && (
           <p className="text-xs text-warning-text">
-            El conocimiento se acerca al límite del contexto del modelo (v1 lo
-            inyecta completo en cada turno). Considera depurar entradas.
+            {t("kbWarning")}
           </p>
         )}
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="space-y-2 rounded-md border p-3">
-          <p className="text-sm font-medium">Nueva pregunta / respuesta</p>
+          <p className="text-sm font-medium">{t("newQa")}</p>
           <Input
-            placeholder="Pregunta (p. ej. ¿Hacen envíos?)"
+            placeholder={t("questionPlaceholder")}
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
           />
           <Textarea
-            placeholder="Respuesta"
+            placeholder={t("answerPlaceholder")}
             rows={2}
             value={answer}
             onChange={(e) => setAnswer(e.target.value)}
@@ -453,20 +454,20 @@ function KbSection({
             onClick={() => void addQa()}
             disabled={!question.trim() || !answer.trim()}
           >
-            <Plus className="h-4 w-4" /> Agregar P/R
+            <Plus className="h-4 w-4" /> {t("addQa")}
           </Button>
         </div>
 
         <div className="space-y-2 rounded-md border p-3">
-          <p className="text-sm font-medium">Nuevo bloque de texto libre</p>
+          <p className="text-sm font-medium">{t("newBlock")}</p>
           <Textarea
-            placeholder="Horarios, direcciones, políticas…"
+            placeholder={t("blockPlaceholder")}
             rows={3}
             value={block}
             onChange={(e) => setBlock(e.target.value)}
           />
           <Button size="sm" onClick={() => void addBlock()} disabled={!block.trim()}>
-            <Plus className="h-4 w-4" /> Agregar bloque
+            <Plus className="h-4 w-4" /> {t("addBlock")}
           </Button>
         </div>
 
@@ -486,7 +487,7 @@ function KbSection({
               <Button
                 variant="ghost"
                 size="icon"
-                aria-label="Eliminar entrada"
+                aria-label={t("removeEntry")}
                 onClick={() => void remove(e.id)}
               >
                 <Trash2 className="h-4 w-4" />
@@ -495,7 +496,7 @@ function KbSection({
           ))}
           {entries.length === 0 && (
             <p className="py-2 text-center text-xs text-muted-foreground">
-              Sin entradas todavía: agrega lo que el agente debe saber.
+              {t("kbEmpty")}
             </p>
           )}
         </ul>

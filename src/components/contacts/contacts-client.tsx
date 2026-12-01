@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -22,7 +23,6 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { SOURCE_LABELS } from "@/server/contact-source";
 import { priorityRank } from "@/server/leads/priority";
 import { PriorityBadge } from "@/components/pipeline/priority-picker";
 import { ImportContactsDialog } from "./import-contacts-dialog";
@@ -31,6 +31,8 @@ import { StartConversation } from "./start-conversation";
 
 export function ContactsClient() {
   const router = useRouter();
+  const t = useTranslations("contacts.list");
+  const tsrc = useTranslations("contacts.sources");
   const [contacts, setContacts] = useState<ContactDto[]>([]);
   const [query, setQuery] = useState("");
   const [stage, setStage] = useState("all");
@@ -94,14 +96,14 @@ export function ContactsClient() {
     <div className="flex h-full flex-col">
       <header className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3 sm:gap-4 sm:px-6 sm:py-4">
         <div className="flex flex-wrap items-center gap-2">
-          <h2 className="text-[17px] font-bold tracking-tight">Contactos</h2>
+          <h2 className="text-[17px] font-bold tracking-tight">{t("title")}</h2>
           <Button size="sm" onClick={() => setCreando(true)}>
             <UserPlus className="mr-1.5 h-4 w-4" strokeWidth={1.8} />
-            Nuevo contacto
+            {t("new")}
           </Button>
           <Button size="sm" variant="secondary" onClick={() => setImportando(true)}>
             <Upload className="mr-1.5 h-4 w-4" strokeWidth={1.8} />
-            Importar
+            {t("import")}
           </Button>
         </div>
         <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:gap-3">
@@ -112,16 +114,16 @@ export function ContactsClient() {
               onChange={(e) => setShowArchived(e.target.checked)}
               className="accent-primary"
             />
-            Ver archivados
+            {t("showArchived")}
           </label>
           {stages.length > 0 && (
             <select
               value={stage}
               onChange={(e) => setStage(e.target.value)}
-              aria-label="Filtrar por etapa del embudo"
+              aria-label={t("filterByStage")}
               className="h-9 rounded-md border border-input bg-card px-2 text-sm"
             >
-              <option value="all">Toda etapa</option>
+              <option value="all">{t("anyStage")}</option>
               {stages.map((s) => (
                 <option key={s} value={s}>
                   {s}
@@ -133,8 +135,8 @@ export function ContactsClient() {
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
             <Input
               ref={inputRef}
-              placeholder="Buscar por nombre o teléfono…"
-              aria-label="Buscar contacto"
+              placeholder={t("searchPlaceholder")}
+              aria-label={t("searchLabel")}
               defaultValue=""
               onChange={(e) => setQuery(e.target.value)}
               className="w-full pl-8 sm:w-72"
@@ -149,22 +151,23 @@ export function ContactsClient() {
             <EmptyState
               icon={Search}
               className="h-full"
-              title="Sin resultados"
+              title={t("noResultsTitle")}
               description={
-                <>
-                  Nadie coincide con
-                  {query.trim() ? ` «${query.trim()}»` : ""}
-                  {query.trim() && stage !== "all" ? " en" : ""}
-                  {stage !== "all" ? ` la etapa «${stage}»` : ""}.
-                </>
+                query.trim() && stage !== "all"
+                  ? t("noResultsBoth", { q: query.trim(), stage })
+                  : query.trim()
+                    ? t("noResultsQuery", { q: query.trim() })
+                    : stage !== "all"
+                      ? t("noResultsStage", { stage })
+                      : t("noResultsGeneric")
               }
             />
           ) : (
             <EmptyState
               icon={Users}
               className="h-full"
-              title="Sin contactos"
-              description="Cada persona que escriba a tu WhatsApp quedará registrada aquí automáticamente."
+              title={t("emptyTitle")}
+              description={t("emptyDesc")}
             />
           )
         ) : (
@@ -187,15 +190,15 @@ export function ContactsClient() {
                       <Badge variant="outline">{c.stageName}</Badge>
                     )}
                     {c.archivedAt && (
-                      <Badge variant="secondary">Archivado</Badge>
+                      <Badge variant="secondary">{t("archived")}</Badge>
                     )}
                     {c.aiPaused && (
                       <Badge
                         variant="warning"
-                        title="El agente no le responde a este contacto: lo atiendes tú"
+                        title={t("noAgentTitle")}
                       >
                         <BotOff className="mr-1 h-3 w-3" strokeWidth={1.8} />
-                        Sin agente
+                        {t("noAgent")}
                       </Badge>
                     )}
                     {/* Solo la fuente que alguien capturó: presentar una
@@ -203,7 +206,7 @@ export function ContactsClient() {
                         cuanto se cuente por fuente. */}
                     {c.source?.source === "capturada" && (
                       <Badge variant="secondary">
-                        {SOURCE_LABELS[c.source.value]}
+                        {tsrc(c.source.value)}
                       </Badge>
                     )}
                   </div>
@@ -218,28 +221,28 @@ export function ContactsClient() {
                     size="sm"
                     onClick={() => setEditing(c)}
                   >
-                    Editar
+                    {t("edit")}
                   </Button>
                   {/* A quien nunca escribió hay que abrirle la conversación con
                       una plantilla: es regla de Meta, no del CRM. */}
                   <Button
                     variant="ghost"
                     size="icon"
-                    aria-label="Escribir primero"
-                    title="Escribir primero (con plantilla)"
+                    aria-label={t("writeFirst")}
+                    title={t("writeFirstTitle")}
                     onClick={() => setEscribiendo(c)}
                   >
                     <Send className="h-4 w-4" />
                   </Button>
                   <Link href={`/inbox?contact=${c.id}`}>
-                    <Button variant="ghost" size="icon" aria-label="Abrir conversación">
+                    <Button variant="ghost" size="icon" aria-label={t("openConversation")}>
                       <MessageSquareText className="h-4 w-4" />
                     </Button>
                   </Link>
                   <Button
                     variant="ghost"
                     size="icon"
-                    aria-label={c.archivedAt ? "Desarchivar" : "Archivar"}
+                    aria-label={c.archivedAt ? t("unarchive") : t("archive")}
                     onClick={() => void patch(c.id, { archived: !c.archivedAt })}
                   >
                     {c.archivedAt ? (
@@ -271,15 +274,15 @@ export function ContactsClient() {
           className="fixed inset-0 z-50 flex items-center justify-center bg-overlay p-4"
           role="dialog"
           aria-modal="true"
-          aria-label="Escribir primero"
+          aria-label={t("writeFirst")}
         >
           <div className="w-full max-w-md rounded-lg border bg-popover p-4 shadow-pop">
             <div className="mb-3 flex items-baseline justify-between gap-2">
               <h3 className="font-semibold">
-                Escribir a {escribiendo.name}
+                {t("writeTo", { name: escribiendo.name })}
               </h3>
               <Button variant="ghost" size="sm" onClick={() => setEscribiendo(null)}>
-                Cerrar
+                {t("close")}
               </Button>
             </div>
             <StartConversation
@@ -329,6 +332,8 @@ function EditDialog({
   onClose: () => void;
   onSave: (patch: { name: string; notes: string; aiPaused?: boolean }) => Promise<void>;
 }) {
+  const t = useTranslations("contacts.edit");
+  const tc = useTranslations("common");
   const [name, setName] = useState(contact.name);
   const [notes, setNotes] = useState(contact.notes ?? "");
   const [aiPaused, setAiPaused] = useState(contact.aiPaused ?? false);
@@ -342,11 +347,11 @@ function EditDialog({
         className="max-h-[85dvh] w-full max-w-md overflow-y-auto rounded-lg border bg-popover p-5 shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <h3 className="mb-4 font-semibold">Editar contacto</h3>
+        <h3 className="mb-4 font-semibold">{t("title")}</h3>
         <div className="space-y-3">
           <div className="space-y-1.5">
             <label className="text-sm font-medium" htmlFor="edit-name">
-              Nombre
+              {t("name")}
             </label>
             <Input
               id="edit-name"
@@ -356,7 +361,7 @@ function EditDialog({
           </div>
           <div className="space-y-1.5">
             <label className="text-sm font-medium" htmlFor="edit-notes">
-              Notas
+              {t("notes")}
             </label>
             <Textarea
               id="edit-notes"
@@ -374,16 +379,16 @@ function EditDialog({
               className="mt-0.5 accent-primary"
             />
             <span>
-              El agente no le responde
+              {t("aiPausedLabel")}
               <span className="block text-[11px] text-text-3">
-                Sus mensajes llegan a la Bandeja y los atiendes tú.
+                {t("aiPausedHint")}
               </span>
             </span>
           </label>
         </div>
         <div className="mt-4 flex justify-end gap-2">
           <Button variant="ghost" onClick={onClose}>
-            Cancelar
+            {tc("cancel")}
           </Button>
           <Button
             disabled={!name.trim()}
@@ -397,7 +402,7 @@ function EditDialog({
               })
             }
           >
-            Guardar
+            {tc("save")}
           </Button>
         </div>
       </div>

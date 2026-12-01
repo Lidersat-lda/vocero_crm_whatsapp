@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
+import { getTranslations } from "next-intl/server";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+
+type DocT = (key: string, values?: Record<string, string | number>) => string;
 
 /**
  * Ajustes → API → Documentación. Se dibuja a partir del mismo OpenAPI que sirve
@@ -65,16 +68,16 @@ function tipoDe(s: Schema | undefined): string {
   return s.format ? `${t} (${s.format})` : t;
 }
 
-function restricciones(s: Schema): string {
+function restricciones(s: Schema, t: DocT): string {
   const r: string[] = [];
-  if (s.maxLength !== undefined) r.push(`máx. ${s.maxLength} caracteres`);
-  if (s.minimum !== undefined) r.push(`mín. ${s.minimum}`);
-  if (s.maximum !== undefined) r.push(`máx. ${s.maximum}`);
-  if (s.pattern) r.push(`patrón ${s.pattern}`);
+  if (s.maxLength !== undefined) r.push(t("maxChars", { n: s.maxLength }));
+  if (s.minimum !== undefined) r.push(t("min", { n: s.minimum }));
+  if (s.maximum !== undefined) r.push(t("max", { n: s.maximum }));
+  if (s.pattern) r.push(t("pattern", { p: s.pattern }));
   return r.join(", ");
 }
 
-function Campos({ schema }: { schema: Schema }) {
+function Campos({ schema, t }: { schema: Schema; t: DocT }) {
   const props = Object.entries(schema.properties ?? {});
   if (props.length === 0) return null;
   const req = new Set(schema.required ?? []);
@@ -89,15 +92,15 @@ function Campos({ schema }: { schema: Schema }) {
             </td>
             <td className="py-1.5 pr-3 font-mono text-text-2">{tipoDe(s)}</td>
             <td className="py-1.5 text-text-2">
-              {[s.description, restricciones(s)].filter(Boolean).join(". ")}
+              {[s.description, restricciones(s, t)].filter(Boolean).join(". ")}
               {s.properties && (
                 <div className="mt-1 rounded border p-2">
-                  <Campos schema={s} />
+                  <Campos schema={s} t={t} />
                 </div>
               )}
               {s.items?.properties && (
                 <div className="mt-1 rounded border p-2">
-                  <Campos schema={s.items} />
+                  <Campos schema={s.items} t={t} />
                 </div>
               )}
             </td>
@@ -143,12 +146,13 @@ function curl(base: string, verbo: string, path: string, op: Operation): string 
   return linea.join(" \\\n");
 }
 
-function permiso(op: Operation): string | null {
-  if (op.security && op.security.length === 0) return "sin llave";
+function permiso(op: Operation, t: DocT): string | null {
+  if (op.security && op.security.length === 0) return t("noKey");
   return /Permiso: (\w+)/.exec(op.description ?? "")?.[1] ?? null;
 }
 
-export function ApiDocs({ spec: contrato, base }: { spec: unknown; base: string }) {
+export async function ApiDocs({ spec: contrato, base }: { spec: unknown; base: string }) {
+  const t = await getTranslations("settings.apiDocs");
   // El JSON importado tiene un tipo literal por cada ruta; aquí basta su forma.
   const spec = contrato as Spec;
   const params = spec.components?.parameters ?? {};
@@ -159,19 +163,18 @@ export function ApiDocs({ spec: contrato, base }: { spec: unknown; base: string 
     <div className="max-w-4xl space-y-6">
       <p className="text-sm">
         <Link href="/settings/api" className="font-semibold text-brand-ink hover:underline">
-          ← Volver a las llaves
+          {t("backToKeys")}
         </Link>
       </p>
       <Card>
         <CardHeader>
-          <CardTitle>Documentación de la API</CardTitle>
+          <CardTitle>{t("title")}</CardTitle>
           <CardDescription>
-            URL base de este negocio: <span className="break-all font-mono">{base}</span> · versión{" "}
-            {spec.info.version} ·{" "}
+            {t("baseLabel")}<span className="break-all font-mono">{base}</span>{t("versionSep", { v: spec.info.version })}
             <a href="/api/v1/openapi.json" className="font-semibold text-brand-ink hover:underline" target="_blank" rel="noreferrer">
-              OpenAPI (JSON)
-            </a>{" "}
-            para importar en Postman, n8n o un agente.
+              {t("openApi")}
+            </a>
+            {t("importNote")}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3 text-sm leading-relaxed">
@@ -181,8 +184,8 @@ export function ApiDocs({ spec: contrato, base }: { spec: unknown; base: string 
         </CardContent>
       </Card>
 
-      <nav aria-label="Rutas" className="rounded-md border p-3 text-[13px]">
-        <p className="mb-2 font-semibold">Rutas</p>
+      <nav aria-label={t("routes")} className="rounded-md border p-3 text-[13px]">
+        <p className="mb-2 font-semibold">{t("routes")}</p>
         <ul className="grid gap-1 sm:grid-cols-2">
           {Object.entries(spec.paths).flatMap(([path, ops]) =>
             VERBOS.filter((v) => v in ops).map((v) => (
@@ -204,7 +207,7 @@ export function ApiDocs({ spec: contrato, base }: { spec: unknown; base: string 
           const todos = [...comunes, ...(op.parameters ?? [])].map(resolver);
           const cuerpo = op.requestBody?.content?.["application/json"]?.schema;
           const variantes = cuerpo?.oneOf ?? (cuerpo ? [cuerpo] : []);
-          const quien = permiso(op);
+          const quien = permiso(op, t);
           return (
             <Card key={`${v} ${path}`} id={`${v}-${path}`} className="scroll-mt-4">
               <CardHeader>
@@ -226,7 +229,7 @@ export function ApiDocs({ spec: contrato, base }: { spec: unknown; base: string 
               <CardContent className="space-y-4">
                 {todos.length > 0 && (
                   <div>
-                    <p className="mb-1 text-xs font-semibold uppercase text-text-3">Parámetros</p>
+                    <p className="mb-1 text-xs font-semibold uppercase text-text-3">{t("parameters")}</p>
                     <table className="w-full text-left text-[13px]">
                       <tbody>
                         {todos.map((p) => (
@@ -235,7 +238,7 @@ export function ApiDocs({ spec: contrato, base }: { spec: unknown; base: string 
                               {p.name}
                               {p.required && <span className="ml-1 text-destructive">*</span>}
                             </td>
-                            <td className="py-1.5 pr-3 text-text-2">{p.in === "path" ? "en la ruta" : "en la URL"}</td>
+                            <td className="py-1.5 pr-3 text-text-2">{p.in === "path" ? t("inPath") : t("inQuery")}</td>
                             <td className="py-1.5 pr-3 font-mono text-text-2">{tipoDe(p.schema)}</td>
                             <td className="py-1.5 text-text-2">{p.description}</td>
                           </tr>
@@ -247,30 +250,30 @@ export function ApiDocs({ spec: contrato, base }: { spec: unknown; base: string 
                 {variantes.length > 0 && (
                   <div className="space-y-2">
                     <p className="text-xs font-semibold uppercase text-text-3">
-                      Cuerpo JSON{variantes.length > 1 ? " (una de estas formas)" : ""}
+                      {t("bodyJson")}{variantes.length > 1 ? t("oneOfSuffix") : ""}
                     </p>
                     {variantes.map((s, i) => (
                       <div key={i} className="rounded border p-2">
-                        <Campos schema={s} />
+                        <Campos schema={s} t={t} />
                       </div>
                     ))}
                   </div>
                 )}
                 {op.responses && (
                   <div>
-                    <p className="mb-1 text-xs font-semibold uppercase text-text-3">Respuestas</p>
+                    <p className="mb-1 text-xs font-semibold uppercase text-text-3">{t("responses")}</p>
                     <ul className="space-y-0.5 text-[13px] text-text-2">
                       {Object.entries(op.responses).map(([codigo, r]) => (
                         <li key={codigo}>
                           <span className="mr-2 font-mono font-semibold text-foreground">{codigo}</span>
-                          {r.$ref ? "Error: { error: { code, message } }" : enLinea(r.description ?? "")}
+                          {r.$ref ? t("errorShape") : enLinea(r.description ?? "")}
                         </li>
                       ))}
                     </ul>
                   </div>
                 )}
                 <div>
-                  <p className="mb-1 text-xs font-semibold uppercase text-text-3">Ejemplo</p>
+                  <p className="mb-1 text-xs font-semibold uppercase text-text-3">{t("example")}</p>
                   <pre className="overflow-x-auto rounded bg-subtle p-3 font-mono text-[12px] leading-relaxed">
                     {curl(base, v, path, op)}
                   </pre>

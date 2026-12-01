@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -18,6 +19,8 @@ import {
  * usa todo el equipo escribiendo `/atajo` en el compositor de la Bandeja.
  */
 export function QuickRepliesClient() {
+  const t = useTranslations("settings.quickReplies");
+  const tc = useTranslations("common");
   const [lista, setLista] = useState<RespuestaRapida[] | null>(null);
   const [puedeEditar, setPuedeEditar] = useState(false);
   // `null` = cerrado; `""` = creando una nueva; un id = editando esa.
@@ -58,7 +61,7 @@ export function QuickRepliesClient() {
     setGuardando(false);
     if (!res?.ok) {
       const d = (await res?.json().catch(() => null)) as { error?: { message?: string } } | null;
-      setError(d?.error?.message ?? "No se pudo guardar. Revisa la conexión.");
+      setError(d?.error?.message ?? t("saveError"));
       return;
     }
     setEditando(null);
@@ -66,7 +69,7 @@ export function QuickRepliesClient() {
   }
 
   async function borrar(r: RespuestaRapida) {
-    if (!window.confirm(`¿Borrar la respuesta /${r.atajo}?`)) return;
+    if (!window.confirm(t("confirmDelete", { atajo: r.atajo }))) return;
     const res = await fetch(`/api/quick-replies/${r.id}`, { method: "DELETE" }).catch(() => null);
     if (res?.ok) void cargar();
   }
@@ -77,22 +80,19 @@ export function QuickRepliesClient() {
     <div className="max-w-3xl space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle>Respuestas rápidas</CardTitle>
+          <CardTitle>{t("title")}</CardTitle>
           <CardDescription>
-            Lo que escribes treinta veces al día. En la Bandeja, escribe{" "}
-            <span className="font-mono">/</span> y el atajo (por ejemplo{" "}
-            <span className="font-mono">/horario</span>) y elige la respuesta: se
-            pone en la caja y la revisas antes de mandarla.{" "}
-            <span className="font-mono">{"{nombre}"}</span> se cambia por el primer
-            nombre del cliente. Solo dentro de la ventana de 24 h: para reabrirla
-            están las plantillas.
+            {t("descBefore")}
+            <span className="font-mono">/</span>{t("descMid1")}
+            <span className="font-mono">/horario</span>{t("descMid2")}
+            <span className="font-mono">{"{nombre}"}</span>{t("descAfter")}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
           {lista === null ? (
-            <p className="text-sm text-muted-foreground">Cargando…</p>
+            <p className="text-sm text-muted-foreground">{tc("loading")}</p>
           ) : lista.length === 0 && editando === null ? (
-            <p className="text-sm text-text-2">Aún no hay respuestas rápidas.</p>
+            <p className="text-sm text-text-2">{t("empty")}</p>
           ) : (
             <ul className="divide-y rounded-md border">
               {lista.map((r) => (
@@ -103,10 +103,10 @@ export function QuickRepliesClient() {
                   </div>
                   {puedeEditar && (
                     <span className="flex shrink-0 items-center gap-1">
-                      <Button variant="ghost" size="icon" aria-label={`Editar /${r.atajo}`} onClick={() => abrir(r)}>
+                      <Button variant="ghost" size="icon" aria-label={t("editAria", { atajo: r.atajo })} onClick={() => abrir(r)}>
                         <Pencil className="h-4 w-4" />
                       </Button>
-                      <Button variant="ghost" size="icon" aria-label={`Borrar /${r.atajo}`} onClick={() => void borrar(r)}>
+                      <Button variant="ghost" size="icon" aria-label={t("deleteAria", { atajo: r.atajo })} onClick={() => void borrar(r)}>
                         <Trash2 className="h-4 w-4" />
                       </Button>
                     </span>
@@ -118,36 +118,35 @@ export function QuickRepliesClient() {
 
           {puedeEditar && editando === null && (
             <Button variant="outline" size="sm" onClick={() => abrir(null)}>
-              <Plus className="h-4 w-4" /> Nueva respuesta
+              <Plus className="h-4 w-4" /> {t("newReply")}
             </Button>
           )}
 
           {editando !== null && (
             <div className="space-y-3 rounded-md border bg-subtle p-3" data-testid="form-respuesta">
               <div className="space-y-1.5">
-                <Label htmlFor="qr-atajo">Atajo</Label>
+                <Label htmlFor="qr-atajo">{t("shortcut")}</Label>
                 <Input
                   id="qr-atajo"
                   value={atajo}
                   onChange={(e) => setAtajo(e.target.value)}
-                  placeholder="horario"
+                  placeholder={t("shortcutPlaceholder")}
                   maxLength={40}
                   autoFocus
                 />
                 <p className="text-xs text-text-3">
-                  Se escribe como <span className="font-mono">/{atajoFinal || "atajo"}</span>: letras,
-                  números, - o _, sin espacios.
+                  {t("shortcutHintBefore")}<span className="font-mono">/{atajoFinal || t("shortcutFallback")}</span>{t("shortcutHintAfter")}
                 </p>
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="qr-texto">Texto</Label>
+                <Label htmlFor="qr-texto">{t("text")}</Label>
                 <Textarea
                   id="qr-texto"
                   value={texto}
                   onChange={(e) => setTexto(e.target.value)}
                   rows={4}
                   maxLength={TEXTO_MAX}
-                  placeholder="Abrimos de lunes a sábado de 8:00 a 19:00."
+                  placeholder={t("textPlaceholder")}
                 />
               </div>
               {error && (
@@ -157,10 +156,10 @@ export function QuickRepliesClient() {
               )}
               <div className="flex gap-2">
                 <Button size="sm" disabled={guardando || !atajoFinal || !texto.trim()} onClick={() => void guardar()}>
-                  {guardando ? "Guardando…" : "Guardar"}
+                  {guardando ? tc("saving") : tc("save")}
                 </Button>
                 <Button size="sm" variant="outline" disabled={guardando} onClick={() => setEditando(null)}>
-                  Cancelar
+                  {tc("cancel")}
                 </Button>
               </div>
             </div>

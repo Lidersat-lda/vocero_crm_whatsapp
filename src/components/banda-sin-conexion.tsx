@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { WifiOff } from "lucide-react";
 import { RETRASO_BANDA_MS } from "@/lib/avisos-sistema";
 import { reintentarConexiones, useCaidaDesde } from "./estado-conexion";
@@ -11,6 +12,7 @@ import { reintentarConexiones, useCaidaDesde } from "./estado-conexion";
  * tiempo real» si el canal lleva más de 4 s caído. Al volver, se va sola.
  */
 export function BandaSinConexion() {
+  const t = useTranslations("connection");
   const caidaDesde = useCaidaDesde();
   const [enLinea, setEnLinea] = useState(true);
   const [ahora, setAhora] = useState(() => Date.now());
@@ -30,8 +32,8 @@ export function BandaSinConexion() {
   useEffect(() => {
     if (caidaDesde === null) return;
     setAhora(Date.now());
-    const t = setInterval(() => setAhora(Date.now()), 1000);
-    return () => clearInterval(t);
+    const id = setInterval(() => setAhora(Date.now()), 1000);
+    return () => clearInterval(id);
   }, [caidaDesde]);
 
   const sinTiempoReal = caidaDesde !== null && ahora - caidaDesde >= RETRASO_BANDA_MS;
@@ -44,9 +46,7 @@ export function BandaSinConexion() {
     >
       <WifiOff className="h-4 w-4 shrink-0" strokeWidth={1.8} aria-hidden />
       <span className="min-w-0 flex-1">
-        {enLinea
-          ? "Sin conexión en tiempo real. Reintentando…"
-          : "Sin internet. Los mensajes nuevos aparecerán al volver la red."}
+        {enLinea ? t("offlineRealtime") : t("offlineNoNet")}
       </span>
       {enLinea && (
         <button
@@ -54,7 +54,7 @@ export function BandaSinConexion() {
           onClick={reintentarConexiones}
           className="rounded-md px-2 py-0.5 font-semibold underline-offset-2 hover:underline"
         >
-          Reintentar ahora
+          {t("retryNow")}
         </button>
       )}
     </div>

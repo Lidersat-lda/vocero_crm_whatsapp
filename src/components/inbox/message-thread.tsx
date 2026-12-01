@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import {
   AlertTriangle,
   Check,
@@ -72,6 +73,8 @@ type ContactPayload = {
 
 /** 008 — Previsualización del adjunto de un mensaje, por tipo. */
 function MediaBlock({ media }: { media: MessageMediaDto }) {
+  const t = useTranslations("inbox.thread");
+  const tMedia = useTranslations("media");
   const src = `/api/media/${media.assetId}`;
 
   if (media.kind === "location") {
@@ -84,7 +87,7 @@ function MediaBlock({ media }: { media: MessageMediaDto }) {
       <span className="flex items-start gap-1.5">
         <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand" strokeWidth={1.7} />
         <span className="min-w-0">
-          <span className="block font-medium">{loc.name ?? "Ubicación"}</span>
+          <span className="block font-medium">{loc.name ?? t("location")}</span>
           {loc.address && (
             <span className="block text-[12.5px] text-text-3">{loc.address}</span>
           )}
@@ -95,7 +98,7 @@ function MediaBlock({ media }: { media: MessageMediaDto }) {
               target="_blank"
               rel="noreferrer noopener"
             >
-              {coords} — abrir mapa
+              {t("openMap", { coords })}
             </a>
           )}
         </span>
@@ -114,7 +117,7 @@ function MediaBlock({ media }: { media: MessageMediaDto }) {
             const name =
               typeof c.name === "string"
                 ? c.name
-                : c.name?.formatted_name ?? c.name?.first_name ?? "Contacto";
+                : c.name?.formatted_name ?? c.name?.first_name ?? t("contact");
             const phone = c.phones?.[0]?.phone ?? c.phone ?? null;
             return (
               <span key={i} className="flex items-center gap-1.5">
@@ -129,7 +132,7 @@ function MediaBlock({ media }: { media: MessageMediaDto }) {
             );
           })
         ) : (
-          <span className="text-text-3">Contacto compartido</span>
+          <span className="text-text-3">{t("sharedContact")}</span>
         )}
       </span>
     );
@@ -139,21 +142,19 @@ function MediaBlock({ media }: { media: MessageMediaDto }) {
     return (
       <span className="inline-flex items-center gap-1.5 text-text-3">
         <Paperclip className="h-3.5 w-3.5" strokeWidth={1.7} />
-        {mediaLabel(media.kind)}
-        {media.fetchStatus === "failed"
-          ? " — contenido no disponible"
-          : " — descargando…"}
+        {mediaLabel(media.kind, tMedia)}{" "}
+        {media.fetchStatus === "failed" ? t("unavailable") : t("downloading")}
       </span>
     );
   }
 
   if (media.kind === "image" || media.kind === "sticker") {
     return (
-      <a href={src} target="_blank" rel="noreferrer noopener" title="Ver completa">
+      <a href={src} target="_blank" rel="noreferrer noopener" title={t("viewFull")}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={src}
-          alt={media.caption ?? mediaLabel(media.kind)}
+          alt={media.caption ?? mediaLabel(media.kind, tMedia)}
           className="max-h-72 max-w-full rounded-md object-contain"
           loading="lazy"
         />
@@ -182,7 +183,7 @@ function MediaBlock({ media }: { media: MessageMediaDto }) {
       <FileText className="h-6 w-6 shrink-0 text-brand" strokeWidth={1.5} />
       <span className="min-w-0">
         <span className="block truncate font-medium">
-          {media.fileName ?? "Documento"}
+          {media.fileName ?? t("document")}
         </span>
         {media.fileSize != null && (
           <span className="block text-[12px] text-text-3">
@@ -194,12 +195,12 @@ function MediaBlock({ media }: { media: MessageMediaDto }) {
   );
 }
 
-function dayLabel(iso: string): string {
+function dayLabel(iso: string, tc: (k: string) => string): string {
   const d = new Date(iso);
   const today = new Date();
   const yesterday = new Date(today.getTime() - 86400000);
-  if (d.toDateString() === today.toDateString()) return "Hoy";
-  if (d.toDateString() === yesterday.toDateString()) return "Ayer";
+  if (d.toDateString() === today.toDateString()) return tc("today");
+  if (d.toDateString() === yesterday.toDateString()) return tc("yesterday");
   return d.toLocaleDateString("es-MX", { day: "numeric", month: "long" });
 }
 
@@ -209,6 +210,7 @@ function dayLabel(iso: string): string {
  * reenviar.
  */
 function NotaInterna({ nota, onBorrar }: { nota: NotaDto; onBorrar?: (n: NotaDto) => void }) {
+  const t = useTranslations("inbox.thread");
   return (
     <div
       data-nota-id={nota.id}
@@ -216,16 +218,16 @@ function NotaInterna({ nota, onBorrar }: { nota: NotaDto; onBorrar?: (n: NotaDto
     >
       <div className="mb-0.5 flex items-center gap-1.5 text-[11.5px] font-semibold text-warning-text">
         <Lock className="h-3 w-3" strokeWidth={2} aria-hidden />
-        <span>Nota interna</span>
+        <span>{t("noteTitle")}</span>
         <span className="font-normal opacity-80">
-          · {nota.autor?.nombre ?? "Alguien del equipo"} · {bubbleTime(nota.createdAt)}
+          · {nota.autor?.nombre ?? t("someoneTeam")} · {bubbleTime(nota.createdAt)}
         </span>
         {nota.puedeBorrar && onBorrar && (
           <button
             type="button"
             onClick={() => onBorrar(nota)}
-            aria-label="Borrar nota interna"
-            title="Borrar nota"
+            aria-label={t("deleteNote")}
+            title={t("deleteNoteShort")}
             className="ml-auto rounded p-0.5 opacity-70 hover:bg-warning-soft hover:opacity-100"
           >
             <Trash2 className="h-3.5 w-3.5" strokeWidth={1.8} />
@@ -408,6 +410,9 @@ export function MessageThread({
   /** 072 — Por qué no se puede reaccionar ahora (ventana cerrada), o null. */
   reaccionBloqueada?: string | null;
 }) {
+  const t = useTranslations("inbox.thread");
+  const tc = useTranslations("common");
+  const tMedia = useTranslations("media");
   const scrollRef = useRef<HTMLDivElement>(null);
   // 045 — El hilo se queda abajo mientras crece (una foto o un audio que
   // terminan de cargar), salvo que el operador haya subido a leer.
@@ -493,7 +498,12 @@ export function MessageThread({
           conversations={conversations}
           onClose={() => setForwarding(null)}
           onSent={(name) => {
-            setNotice(`${nombreReenvio(forwarding).hecho} a ${name}`);
+            setNotice(
+              t("forwardedTo", {
+                hecho: t("forwardDoneKind", { kind: nombreReenvio(forwarding).kind }),
+                name,
+              })
+            );
             setForwarding(null);
             onForwarded?.();
           }}
@@ -512,7 +522,7 @@ export function MessageThread({
                 }
               : undefined
           }
-          onCopied={(ok) => setNotice(ok ? "Texto copiado" : "No se pudo copiar el texto")}
+          onCopied={(ok) => setNotice(ok ? t("textCopied") : t("copyFailed"))}
           reaccion={accionReaccion(menuDe)}
         />
       )}
@@ -554,7 +564,7 @@ export function MessageThread({
             {newDay && (
               <div className="my-3 flex justify-center">
                 <span className="kicker rounded-full border border-border-strong bg-background px-3 py-1 text-text-2 shadow-sm">
-                  {dayLabel(m.createdAt)}
+                  {dayLabel(m.createdAt, tc)}
                 </span>
               </div>
             )}
@@ -609,7 +619,7 @@ export function MessageThread({
                 ) : (
                   <span className="inline-flex items-center gap-1.5 text-text-3">
                     <Paperclip className="h-3.5 w-3.5" strokeWidth={1.7} />
-                    {mediaLabel(m.type)}
+                    {mediaLabel(m.type, tMedia)}
                     {m.text ? ` — ${m.text}` : ""}
                   </span>
                 )}
@@ -617,17 +627,17 @@ export function MessageThread({
                   {m.aiGenerated && (
                     <span
                       className="inline-flex items-center gap-0.5 text-[10px] font-medium text-brand-ink"
-                      title="Respuesta generada por IA"
+                      title={t("aiReply")}
                     >
-                      <Sparkles className="h-3 w-3" strokeWidth={1.7} /> IA
+                      <Sparkles className="h-3 w-3" strokeWidth={1.7} /> {t("ai")}
                     </span>
                   )}
                   {m.origin === "manual" && (
                     <span
                       className="inline-flex items-center gap-0.5 text-[10px] font-medium text-text-3"
-                      title="Enviado a mano desde la app de WhatsApp Business"
+                      title={t("sentManual")}
                     >
-                      <Smartphone className="h-3 w-3" strokeWidth={1.7} /> Celular
+                      <Smartphone className="h-3 w-3" strokeWidth={1.7} /> {t("phone")}
                     </span>
                   )}
                   <span className="font-mono text-[10px] tracking-[0.04em] text-text-3">
@@ -644,8 +654,8 @@ export function MessageThread({
                       strokeWidth={1.8}
                     />
                     <span>
-                      <span className="font-semibold">No se entregó.</span>{" "}
-                      {m.error ?? "Meta no informó el motivo."}
+                      <span className="font-semibold">{t("notDelivered")}</span>{" "}
+                      {m.error ?? t("noReason")}
                     </span>
                   </p>
                 )}
@@ -684,8 +694,8 @@ export function MessageThread({
                     <button
                       type="button"
                       onClick={() => onReply!(m)}
-                      aria-label="Responder"
-                      title="Responder"
+                      aria-label={t("reply")}
+                      title={t("reply")}
                       className={ICONO_ACCION}
                     >
                       <Reply className="h-4 w-4" strokeWidth={1.7} />
@@ -699,8 +709,8 @@ export function MessageThread({
                         setNotice(null);
                         setForwarding(m);
                       }}
-                      aria-label="Reenviar"
-                      title="Reenviar"
+                      aria-label={t("forward")}
+                      title={t("forward")}
                       className={ICONO_ACCION}
                     >
                       <Forward className="h-4 w-4" strokeWidth={1.7} />
@@ -752,6 +762,7 @@ function MenuMensaje({
   onCopied: (ok: boolean) => void;
   reaccion?: AccionReaccion;
 }) {
+  const t = useTranslations("inbox.thread");
   const texto = message.media ? message.media.caption : message.text;
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -789,7 +800,7 @@ function MenuMensaje({
     <div className="fixed inset-0 z-50 bg-overlay" onClick={onClose}>
       <div
         role="menu"
-        aria-label="Acciones del mensaje"
+        aria-label={t("menuLabel")}
         className="fixed inset-x-0 bottom-0 rounded-t-2xl border-t bg-card p-2 pb-[max(env(safe-area-inset-bottom),0.5rem)] text-card-foreground shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
@@ -798,9 +809,9 @@ function MenuMensaje({
             <FilaReacciones reaccion={reaccion} onElegido={onClose} />
           </div>
         )}
-        {onReply && item("Responder", Reply, onReply)}
-        {onForward && item("Reenviar", Forward, onForward)}
-        {texto && item("Copiar texto", Copy, () => void copiar(texto))}
+        {onReply && item(t("reply"), Reply, onReply)}
+        {onForward && item(t("forward"), Forward, onForward)}
+        {texto && item(t("copyText"), Copy, () => void copiar(texto))}
       </div>
     </div>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { templateLanguageName } from "@/lib/template-languages";
 import type { TemplateDto } from "@/lib/types";
 import { countVariables } from "@/lib/templates";
@@ -19,6 +20,8 @@ export function TemplateSender({
   conversationId: string;
   onSent: () => void;
 }) {
+  const t = useTranslations("inbox.template");
+  const tc = useTranslations("common");
   const [templates, setTemplates] = useState<TemplateDto[] | null>(null);
   const [selectedId, setSelectedId] = useState<string>("");
   const [variables, setVariables] = useState<string[]>([]);
@@ -32,7 +35,7 @@ export function TemplateSender({
       .then((d: { templates?: TemplateDto[] }) => {
         if (!cancelled) {
           setTemplates(
-            (d.templates ?? []).filter((t) => t.status === "approved")
+            (d.templates ?? []).filter((tpl) => tpl.status === "approved")
           );
         }
       })
@@ -45,22 +48,22 @@ export function TemplateSender({
   }, []);
 
   if (templates === null) {
-    return <p className="text-xs text-muted-foreground">Cargando plantillas…</p>;
+    return <p className="text-xs text-muted-foreground">{t("loading")}</p>;
   }
 
   if (templates.length === 0) {
     return (
       <p className="text-sm text-muted-foreground">
-        Aún no hay plantillas aprobadas. Créalas en{" "}
+        {t("emptyBefore")}
         <a href="/settings/templates" className="text-primary hover:underline">
-          Configuración → Plantillas
-        </a>{" "}
-        y espera la aprobación de Meta.
+          {t("emptyLink")}
+        </a>
+        {t("emptyAfter")}
       </p>
     );
   }
 
-  const selected = templates.find((t) => t.id === selectedId) ?? null;
+  const selected = templates.find((tpl) => tpl.id === selectedId) ?? null;
   // El cuerpo puede llevar {{1}}..{{n}}: el número de parámetros es el índice
   // más alto, y Meta los exige todos.
   const variableCount = selected ? countVariables(selected.body) : 0;
@@ -87,7 +90,7 @@ export function TemplateSender({
       const data = (await res.json().catch(() => null)) as {
         error?: { message?: string };
       } | null;
-      setError(data?.error?.message ?? "No se pudo enviar la plantilla");
+      setError(data?.error?.message ?? t("sendError"));
       return;
     }
     setSelectedId("");
@@ -98,7 +101,7 @@ export function TemplateSender({
   return (
     <div className="space-y-3">
       <div className="space-y-1.5">
-        <Label htmlFor="template-select">Plantilla aprobada</Label>
+        <Label htmlFor="template-select">{t("label")}</Label>
         <select
           id="template-select"
           value={selectedId}
@@ -108,10 +111,10 @@ export function TemplateSender({
           }}
           className="flex h-9 w-full rounded-md border border-input bg-card px-3 py-1 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
         >
-          <option value="">Elige una plantilla…</option>
-          {templates.map((t) => (
-            <option key={t.id} value={t.id}>
-              {t.name} ({templateLanguageName(t.language)})
+          <option value="">{t("choose")}</option>
+          {templates.map((tpl) => (
+            <option key={tpl.id} value={tpl.id}>
+              {tpl.name} ({templateLanguageName(tpl.language)})
             </option>
           ))}
         </select>
@@ -124,7 +127,7 @@ export function TemplateSender({
       {values.map((value, i) => (
         <div key={i} className="space-y-1.5">
           <Label htmlFor={`template-variable-${i + 1}`}>
-            Valor de {`{{${i + 1}}}`}
+            {t("variableValue", { ref: `{{${i + 1}}}` })}
           </Label>
           <Input
             id={`template-variable-${i + 1}`}
@@ -137,9 +140,7 @@ export function TemplateSender({
                 return next;
               })
             }
-            placeholder={
-              i === 0 ? "p. ej. el nombre del cliente" : "p. ej. 12 de agosto"
-            }
+            placeholder={i === 0 ? t("exampleName") : t("exampleDate")}
           />
         </div>
       ))}
@@ -148,7 +149,7 @@ export function TemplateSender({
         onClick={() => void send()}
         disabled={!selected || sending || missingValue}
       >
-        {sending ? "Enviando…" : "Enviar plantilla"}
+        {sending ? tc("sending") : t("send")}
       </Button>
     </div>
   );
